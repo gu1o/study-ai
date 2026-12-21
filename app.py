@@ -5,6 +5,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from google.genai import errors as genai_errors
 
@@ -20,6 +21,7 @@ db.init()
 
 app = FastAPI()
 templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
+app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
 
 
 def pdf_path(doc_id: int) -> Path:
@@ -50,7 +52,12 @@ def index(request: Request):
 
 
 @app.post("/documents")
-def upload_document(file: UploadFile, subject: str = Form(max_length=100), title: str = Form("", max_length=200)):
+def upload_document(
+    file: UploadFile,
+    subject: str = Form(max_length=100),
+    title: str = Form("", max_length=200),
+    category: str = Form("", max_length=100),
+):
     pdf = file.file.read(MAX_PDF_BYTES + 1)
     if len(pdf) > MAX_PDF_BYTES:
         raise HTTPException(413, "PDF maior que 20MB.")
@@ -59,7 +66,7 @@ def upload_document(file: UploadFile, subject: str = Form(max_length=100), title
 
     summary = llm.summarize(pdf)  # ponytail: synchronous (~1 min); move to a background task if it times out behind a proxy
     title = title.strip() or Path(file.filename or "aula").stem
-    doc_id = db.add_document(subject.strip(), title, summary)
+    doc_id = db.add_document(subject.strip(), title, summary, category.strip())
     pdf_path(doc_id).write_bytes(pdf)
     return RedirectResponse(f"/documents/{doc_id}", status_code=303)
 

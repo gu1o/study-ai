@@ -11,6 +11,7 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS documents (
     id INTEGER PRIMARY KEY,
     subject TEXT NOT NULL,
+    category TEXT NOT NULL DEFAULT '', -- optional grouping above subject; '' = uncategorized
     title TEXT NOT NULL,
     overview TEXT NOT NULL,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -66,13 +67,16 @@ def _row(row: sqlite3.Row | None) -> dict | None:
 def init() -> None:
     with _conn() as c:
         c.executescript(SCHEMA)
+        # databases created before `category` existed
+        if "category" not in {r["name"] for r in c.execute("PRAGMA table_info(documents)")}:
+            c.execute("ALTER TABLE documents ADD COLUMN category TEXT NOT NULL DEFAULT ''")
 
 
-def add_document(subject: str, title: str, summary) -> int:
+def add_document(subject: str, title: str, summary, category: str = "") -> int:
     with _conn() as c:
         doc_id = c.execute(
-            "INSERT INTO documents (subject, title, overview) VALUES (?, ?, ?)",
-            (subject, title, summary.overview),
+            "INSERT INTO documents (category, subject, title, overview) VALUES (?, ?, ?, ?)",
+            (category, subject, title, summary.overview),
         ).lastrowid
         c.executemany(
             "INSERT INTO topics (document_id, position, data) VALUES (?, ?, ?)",

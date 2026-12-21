@@ -3,20 +3,44 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Resumos das suas aulas em PDF e questões para praticar cada tópico.">
   <!-- Swap error responses too, so messages show up next to the form that failed -->
   <meta name="htmx-config" content='{"responseHandling":[{"code":".*","swap":true}]}'>
   <title>{% block title %}study-ai{% endblock %}</title>
+  <style>
+    /* same-origin navigations cross-fade instead of flashing a blank page (the book opening ends on one) */
+    @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+  </style>
+  {% block styles %}
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.0.6/css/pico.min.css">
-  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
   <style>
     .ok { color: var(--pico-ins-color); }
     .bad { color: var(--pico-del-color); }
     .muted { color: var(--pico-muted-color); font-size: .9em; }
   </style>
+  {% endblock %}
+  <script>
+    // summary -> topic turns the page forward, topic -> summary turns it back (the leaf itself is CSS in document.css).
+    // Registered in <head> so it is in place before the first frame of the new page.
+    addEventListener("pagereveal", (e) => {
+      const from = e.viewTransition && window.navigation?.activation?.from?.url;
+      if (!from) return;
+      const was = new URL(from).pathname, now = location.pathname;
+      if (was.startsWith("/documents/") && now.startsWith("/topics/")) e.viewTransition.types.add("page-forward");
+      else if (was.startsWith("/topics/") && now.startsWith("/documents/")) e.viewTransition.types.add("page-back");
+    });
+  </script>
+  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+  <script>
+    // htmx ignores network failures silently; say so instead of a dead button
+    document.addEventListener("htmx:sendError", (e) => {
+      e.detail.target.innerHTML = '<p class="bad">Sem conexão com o servidor. Ele está rodando?</p>';
+    });
+  </script>
 </head>
 <body>
   <main class="container">
-    <nav><ul><li><a href="/"><strong>study-ai</strong></a></li></ul></nav>
+    <nav class="topbar"><ul><li><a class="wordmark" href="/" aria-label="study-ai, início"><strong>study-ai</strong></a></li></ul></nav>
     {% block content %}{% endblock %}
   </main>
 </body>

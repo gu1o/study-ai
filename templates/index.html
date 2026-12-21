@@ -1,27 +1,128 @@
 {% extends "base.html" %}
+{% block styles %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="/static/home.css">
+<script>
+  // back from a summary: hide the shelf until home.js has the closing book on screen (it removes the class; 1.5 s backstop)
+  if (new URLSearchParams(location.search).has("closing") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.documentElement.classList.add("is-closing");
+    setTimeout(() => document.documentElement.classList.remove("is-closing"), 1500);
+  }
+</script>
+{% endblock %}
+
+{# Quick picks under a field: the values you already use, one click to fill it #}
+{% macro picks(values, label, docs=none) %}
+  {% if values %}
+  <div class="picks" role="group" aria-label="{{ label }}">
+    {% for v in values %}<button type="button" class="pick" aria-pressed="false"{% if docs %} data-categories='{{ docs | selectattr("subject", "equalto", v) | map(attribute="category") | unique | list | tojson }}'{% endif %}>{{ v }}</button>{% endfor %}
+    <span class="picks__more" aria-live="polite"></span>
+  </div>
+  {% endif %}
+{% endmacro %}
+
+{# A bookcase: one category; each subject a shelf, each lesson a book #}
+{% macro bookcase(name, docs, labelled, category="") %}
+<section class="bookcase" data-category="{{ category }}">
+  {% if labelled %}
+  <header class="bookcase__head">
+    <h2>{{ name }}</h2>
+    <span class="count">{{ docs | length }} {{ "aula" if docs | length == 1 else "aulas" }}</span>
+  </header>
+  {% endif %}
+  <div class="bookcase__shelves">
+    {% for subject, shelf_docs in docs | groupby("subject") %}
+    <section class="shelf" data-subject="{{ subject }}">
+      <header class="shelf__head">
+        {% if labelled %}<h3>{{ subject }}</h3>{% else %}<h2>{{ subject }}</h2>{% endif %}
+        <span class="count">{{ shelf_docs | length }} {{ "aula" if shelf_docs | length == 1 else "aulas" }}</span>
+      </header>
+      <ul class="shelf__books">
+        {% for d in shelf_docs %}
+        {% set n = d.title | length %}
+        <li><a class="book book--w{{ 1 if n <= 20 else (2 if n <= 44 else 3) }} book--c{{ d.id % 5 }}" href="/documents/{{ d.id }}" title="{{ d.title }}"><span>{{ d.title }}</span></a></li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endfor %}
+  </div>
+</section>
+{% endmacro %}
+
 {% block content %}
-<h1>Minhas aulas</h1>
+{% set subjects = documents | map(attribute="subject") | unique | list %}
+{% set categories = documents | map(attribute="category") | select | unique | list %}
+{% set uncategorized = documents | rejectattr("category") | list %}
+<header class="page-head"><h1>Minhas aulas</h1></header>
+<div class="home">
+  <form class="upload" method="post" action="/documents" enctype="multipart/form-data"
+        onsubmit="const b = this.querySelector('button[type=submit]'); b.disabled = true; b.ariaBusy = 'true'; b.textContent = 'Resumindo…';">
+    <h2 class="upload__title">Nova aula</h2>
 
-<article>
-  <form method="post" action="/documents" enctype="multipart/form-data"
-        onsubmit="const b = this.querySelector('button'); b.disabled = true; b.ariaBusy = 'true'; b.textContent = 'Resumindo…';">
-    <input name="subject" placeholder="Disciplina" required maxlength="100" list="subjects">
-    <datalist id="subjects">
-      {% for s in documents | map(attribute="subject") | unique %}<option value="{{ s }}">{% endfor %}
-    </datalist>
-    <input name="title" placeholder="Título (opcional, usa o nome do arquivo)" maxlength="200">
-    <input type="file" name="file" accept="application/pdf" required>
-    <button>Enviar e resumir</button>
-    <small class="muted">O resumo leva cerca de 1 minuto.</small>
+    <div class="field">
+      <label for="category">Categoria <span class="field__hint">opcional</span></label>
+      <input id="category" name="category" maxlength="100" list="categories" autocomplete="off" placeholder="Ex.: Faculdade, Concurso">
+      <datalist id="categories">
+        {% for c in categories %}<option value="{{ c }}">{% endfor %}
+      </datalist>
+      {{ picks(categories, "Categorias que você já tem") }}
+    </div>
+
+    <div class="field">
+      <label for="subject">Disciplina</label>
+      <input id="subject" name="subject" required maxlength="100" list="subjects" autocomplete="off" placeholder="Ex.: Cálculo numérico">
+      <datalist id="subjects">
+        {% for s in subjects %}<option value="{{ s }}">{% endfor %}
+      </datalist>
+      {{ picks(subjects, "Disciplinas que você já tem", documents) }}
+    </div>
+
+    <div class="field">
+      <label for="title">Título <span class="field__hint">opcional</span></label>
+      <input id="title" name="title" maxlength="200" placeholder="Usa o nome do arquivo">
+    </div>
+
+    <div class="field">
+      <span class="field__label" id="file-label">Arquivo</span>
+      <label class="drop">
+        <input type="file" name="file" accept="application/pdf" required aria-labelledby="file-label"
+               onchange="this.closest('.drop').querySelector('.drop__name').textContent = this.files[0] ? this.files[0].name : 'PDF de até 20 MB'">
+        <span class="drop__text"><strong>Escolha o PDF</strong> ou arraste para cá</span>
+        <span class="drop__name">PDF de até 20 MB</span>
+      </label>
+    </div>
+
+    <button type="submit" class="btn">Enviar e resumir</button>
+    <progress class="upload__progress" max="100" value="0" aria-label="Progresso da nova aula" hidden></progress>
+    <p class="upload__note" aria-live="polite">O resumo leva cerca de 1 minuto.</p>
   </form>
-</article>
 
-{% for subject, docs in documents | groupby("subject") %}
-  <h3>{{ subject }}</h3>
-  <ul>
-    {% for d in docs %}<li><a href="/documents/{{ d.id }}">{{ d.title }}</a></li>{% endfor %}
-  </ul>
-{% else %}
-  <p class="muted">Nenhuma aula ainda.</p>
-{% endfor %}
+  <section class="library" aria-label="Estante de aulas">
+    {% for category, docs in documents | selectattr("category") | groupby("category") %}
+      {{ bookcase(category, docs, true, category) }}
+    {% endfor %}
+    {% if uncategorized %}
+      {{ bookcase("Sem categoria", uncategorized, categories | length > 0) }}
+    {% endif %}
+    {% if not documents %}
+    <section class="shelf shelf--empty">
+      <p>Nenhuma aula ainda. A primeira que você enviar aparece nesta estante.</p>
+      <div class="shelf__books" aria-hidden="true"></div>
+    </section>
+    {% endif %}
+  </section>
+</div>
+
+<dialog class="modal" id="upload-error" aria-labelledby="upload-error-title">
+  <h2 id="upload-error-title">Não foi possível criar a aula</h2>
+  <p class="modal__body"></p>
+  <p class="modal__hint">Nada foi salvo. Seu arquivo continua selecionado para tentar de novo.</p>
+  <form method="dialog"><button class="btn" autofocus>Entendi</button></form>
+</dialog>
+<div class="toasts" role="status" aria-live="polite"></div>
+
+<script src="/static/feedback.js" defer></script>
+<script src="/static/home.js" defer></script>
 {% endblock %}

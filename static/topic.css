@@ -1,0 +1,109 @@
+/* Hallmark · shape: app screen, a workbook page · genre: editorial · theme: brand · redesign: full
+ * paper: oklch(100% 0 0) · accent: oklch(51% 0.13 240) · display: EB Garamond · body: IBM Plex Sans
+ * nav: kept, a wordmark top bar, a back button and crumbs to the summary · signature: the chapter's exercises, numbered like the chapters, answered in place · states: no questions, generating, answered right, answered wrong, offline
+ * axes: light/roman-serif/cool · posture: workbench, the question desk beside the exercises · surface: absolute-white · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, a page of questions by nature; the exercise numerals and the lettered options carry it */
+/* shell, tokens, .btn, .field, .pick, .back and .crumbs come from the summary and home sheets */
+@import url("./document.css");
+
+/* ── Head: the chapter, what it says, its key points ─ */
+.topic-head { display: grid; justify-items: start; gap: var(--space-lg); margin-block: var(--space-xl) var(--space-2xl); padding-bottom: var(--space-2xl); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.topic-head h1 { max-width: 22ch; font-size: clamp(var(--text-3xl), 5vw, 3.4rem); color: var(--color-ink); }
+.topic-head .lead { max-width: 62ch; font-size: var(--text-lg); line-height: 1.6; }
+/* the key points run across the page under the lead, in columns, so a long list stays short instead of towering beside the title */
+.keypoints { justify-self: stretch; margin-top: var(--space-sm); padding-top: var(--space-md); border-top: 3px solid var(--color-secondary-2); }
+.keypoints h2 { margin-bottom: var(--space-md); font-size: var(--text-xl); color: var(--color-ink); }
+.keypoints ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: var(--space-md) var(--space-xl); align-items: start; margin: 0; padding: 0; list-style: none; font-size: var(--text-sm); line-height: 1.55; }
+.keypoints li { padding-left: var(--space-sm); border-left: 2px solid var(--color-secondary); }
+.crumbs [aria-current] { color: var(--color-ink-2); }
+
+/* ── Practice: the question desk beside the exercises ─ */
+.practice { display: grid; grid-template-columns: minmax(0, 21rem) minmax(0, 1fr); gap: var(--space-2xl); align-items: start; }
+.field-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-sm); }
+fieldset.field { margin: 0; padding: 0; border: 0; min-width: 0; }
+.field__label { margin-bottom: var(--space-2xs); padding: 0; }
+
+/* difficulty: the quick-pick pills, as radios */
+.pick--radio { display: inline-flex; align-items: center; }
+.pick--radio input { position: absolute; opacity: 0; pointer-events: none; }
+.pick--radio:has(input:checked) { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
+.pick--radio:has(input:checked):hover { background: var(--color-accent-2); border-color: var(--color-accent-2); }
+.pick--radio:has(input:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+/* ── Exercises ─────────────────────────────────────── */
+.exercises__head { display: flex; align-items: baseline; gap: var(--space-sm); margin-bottom: var(--space-xl); padding-top: var(--space-md); border-top: 3px solid var(--color-secondary-2); }
+.exercises__head h2 { font-size: var(--text-3xl); color: var(--color-ink); }
+.exercises__empty { color: var(--color-muted); }
+
+.questions { display: grid; gap: var(--space-2xl); margin: 0; padding: 0; list-style: none; }
+.question { display: grid; gap: var(--space-md); max-width: 44rem; padding-bottom: var(--space-2xl); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.question:last-child { padding-bottom: 0; border-bottom: 0; }
+.question__head { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-md); row-gap: var(--space-xs); align-items: baseline; }
+.question__num { grid-row: span 2; font: var(--display-weight) var(--text-3xl)/1 var(--font-display); color: var(--color-accent); min-width: 1.5ch; }
+.question__statement { font-size: var(--text-lg); line-height: 1.55; color: var(--color-ink); }
+.tag { justify-self: start; font-size: var(--text-sm); color: var(--color-muted); }
+
+.question__form { display: grid; gap: var(--space-md); padding-left: calc(1.5ch * 2.074 + var(--space-md)); }
+.options { display: grid; gap: var(--space-xs); margin: 0; padding: 0; border: 0; min-width: 0; }
+.option { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: var(--space-sm); min-height: 44px; padding: var(--space-sm) var(--space-md); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper); cursor: pointer; transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out); }
+.option input { position: absolute; opacity: 0; pointer-events: none; }
+.option__letter { display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; border: var(--rule-hair) solid var(--color-muted); border-radius: var(--radius-pill); font: var(--display-weight) var(--text-md)/1 var(--font-display); color: var(--color-ink-2); transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
+.option:hover { border-color: var(--color-accent); }
+.option:active { background: var(--color-paper-3); }
+.option:has(input:checked) { border-color: var(--color-accent); background: color-mix(in oklab, var(--color-accent) 6%, var(--color-paper)); }
+.option:has(input:checked) .option__letter { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-accent-ink); }
+.option:has(input:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.option:has(input:disabled) { cursor: not-allowed; opacity: 0.6; }
+
+.answer { width: 100%; min-height: 8rem; padding: var(--space-sm); border: var(--rule-hair) solid var(--color-muted); border-radius: var(--radius-input); background: var(--color-paper); color: var(--color-ink); line-height: 1.55; resize: vertical; outline: 2px solid transparent; outline-offset: -2px; transition: border-color var(--dur-short) var(--ease-out); }
+.answer::placeholder { color: var(--color-muted); }
+.answer:hover { border-color: var(--color-ink-2); }
+.answer:focus-visible { outline-color: var(--color-focus); border-color: var(--color-focus); }
+.question__form .btn { justify-self: start; }
+
+/* ── The verdict, swapped in by htmx ───────────────── */
+.result { padding-left: calc(1.5ch * 2.074 + var(--space-md)); }
+.result:empty { display: none; }
+.result > p { color: var(--color-error); } /* a bare message: offline or the model failed */
+.verdict { display: grid; gap: var(--space-sm); padding: var(--space-lg); border-left: 3px solid var(--color-success); background: color-mix(in oklab, var(--color-success) 6%, var(--color-paper)); animation: rise-in var(--dur-long) var(--ease-out); }
+.verdict--bad { border-left-color: var(--color-error); background: color-mix(in oklab, var(--color-error) 5%, var(--color-paper)); }
+.verdict__head { font: var(--display-weight) var(--text-2xl)/1.1 var(--font-display); color: var(--color-success); }
+.verdict--bad .verdict__head { color: var(--color-error); }
+.verdict__label { font-weight: 600; color: var(--color-ink); }
+.verdict ul { display: grid; gap: var(--space-2xs); margin: 0; padding-left: var(--space-lg); }
+.verdict__ref summary { min-height: 44px; display: flex; align-items: center; color: var(--color-accent); cursor: pointer; }
+.verdict__ref summary:hover { color: var(--color-accent-2); }
+.verdict__ref p { padding-top: var(--space-xs); }
+.source { margin: var(--space-xs) 0 0; padding: var(--space-sm) 0 0 var(--space-md); border-top: var(--rule-hair) solid var(--color-rule); font: var(--display-weight) var(--text-lg)/1.45 var(--font-display); color: var(--color-ink-2); }
+.source footer { margin-top: var(--space-xs); font: 400 var(--text-sm)/1.4 var(--font-body); }
+.source a { color: var(--color-accent); }
+.source a:hover { color: var(--color-accent-2); }
+.source a:focus-visible, .crumbs a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+@media (max-width: 60rem) {
+  .practice { grid-template-columns: minmax(0, 1fr); }
+  .practice .upload { position: relative; top: 0; }
+  .question__form, .result { padding-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .option, .option__letter, .answer { transition: none; }
+  .verdict { animation: none; }
+}
+
+/* ── Generating: a placeholder exercise that fills up, then the new ones ── */
+/* the pending spine of the shelf, laid flat: an outline that fills from the left as the expected time passes */
+.question--pending { position: relative; display: grid; place-items: center; min-height: 7rem; padding: var(--space-lg); overflow: hidden; border: 0; border-radius: var(--radius-card); outline: 1px dashed var(--color-muted); outline-offset: -1px; cursor: progress; animation: rise-in var(--dur-long) var(--ease-out) both; }
+.question--pending:last-child { padding-bottom: var(--space-lg); }
+.pending__fill { position: absolute; inset: 0; background: color-mix(in oklab, var(--color-accent) 14%, var(--color-paper)); transform: scaleX(var(--p, 0)); transform-origin: left; transition: transform 250ms linear; }
+.pending__fill::after { content: ""; position: absolute; inset-block: 0; right: 0; width: 30%; background: linear-gradient(to right, transparent, color-mix(in oklab, var(--color-paper) 60%, transparent), transparent); animation: pending-light 1.8s var(--ease-in-out) infinite; }
+@keyframes pending-light { from { transform: translateX(-300%); } to { transform: translateX(100%); } }
+.pending__text { position: relative; color: var(--color-ink-2); text-align: center; }
+.question--pending.is-leaving { animation: fade-out var(--dur-long) var(--ease-in) forwards; }
+/* the new questions rise in one after another */
+.question.is-new { animation: rise-in var(--dur-long) var(--ease-out) both; animation-delay: calc(var(--i, 0) * 90ms); }
+.exercises__empty:not([hidden]) { animation: rise-in var(--dur-long) var(--ease-out); }
+.exercises__empty.is-leaving { animation: fade-out var(--dur-short) var(--ease-in) forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .question--pending, .question--pending.is-leaving, .question.is-new, .exercises__empty:not([hidden]), .exercises__empty.is-leaving, .pending__fill::after { animation: none; }
+  .pending__fill { transition: none; }
+}

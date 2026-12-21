@@ -11,6 +11,22 @@ from fastapi.testclient import TestClient  # noqa: E402
 import app as web  # noqa: E402
 import llm  # noqa: E402
 
+# Fallback: a Gemini failure goes to OpenAI when it is configured; otherwise the Gemini error propagates.
+_ask, _gemini, _openai, _client = llm._ask, llm._gemini, llm._openai, llm.openai_client
+def gemini_down(*a):
+    raise llm.genai_errors.APIError(503, {})
+llm._gemini = gemini_down
+llm._openai = lambda prompt, schema, pdf: schema(score=7, feedback="via openai", missing=[])
+llm.openai_client = object()
+assert _ask("p", llm.Grade).feedback == "via openai"
+llm.openai_client = None
+try:
+    _ask("p", llm.Grade)
+    raise AssertionError("expected Gemini error")
+except llm.genai_errors.APIError:
+    pass
+llm._gemini, llm._openai, llm.openai_client = _gemini, _openai, _client
+
 seen_avoid = []
 llm.summarize = lambda pdf: llm.DocumentSummary(
     overview="Visão geral", topics=[llm.Topic(title="Tópico A", summary="s", key_points=["k1"], pages=[2, 3])]
@@ -42,6 +58,11 @@ assert r.status_code == 200 and "Tópico A" in r.text and "Aula 1" in r.text, r.
 assert c.get("/documents/1/pdf").content == b"%PDF-1.4 fake"
 assert "Eng" in c.get("/").text
 
+c.post("/documents", data={"subject": "Redes", "category": " Faculdade "}, files={"file": ("Aula 2.pdf", b"%PDF-1.4 fake")})
+home = c.get("/").text
+assert "Faculdade" in home and "Sem categoria" in home, home
+assert home.index("Faculdade") < home.index("Sem categoria")  # uncategorized shelf goes last
+
 r = c.post("/topics/1/questions", data={"difficulty": "hard", "n_multiple_choice": 1, "n_open_ended": 1})
 assert "Qual a capital?" in r.text and "Explique X." in r.text
 assert c.post("/topics/1/questions", data={"difficulty": "bogus"}).status_code == 422
@@ -55,6 +76,6 @@ assert "Nota: 6/10" in c.post("/questions/2/answer", data={"answer": "minha resp
 assert c.post("/questions/2/answer", data={"answer": "   "}).status_code == 400
 assert c.get("/topics/999").status_code == 404
 
-assert "3 respostas, média 5.3/10" in c.get("/documents/1").text
+assert '3 respostas, média <span class="num">5,3</span> de 10' in c.get("/documents/1").text
 
 print("ok")

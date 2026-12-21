@@ -1,25 +1,69 @@
 {% extends "base.html" %}
 {% block title %}{{ doc.title }} · study-ai{% endblock %}
+{% block styles %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="/static/document.css">
+<script src="/static/document.js" defer></script>
+{# the shelf, with this book open and waiting, is rendered in the background so going back is instant (as opening is) #}
+{# a topic is rendered on hover, so the page turns over onto a finished page #}
+<script type="speculationrules">{"prerender": [{"urls": ["/?closing={{ doc.id }}"], "eagerness": "immediate"}, {"where": {"href_matches": "/topics/*"}, "eagerness": "moderate"}]}</script>
+{% endblock %}
 {% block content %}
-<hgroup>
+{% set pdf = "/documents/" ~ doc.id ~ "/pdf" %}
+<header class="title-page">
+  <div class="cover cover--c{{ doc.id % 5 }}" aria-hidden="true">
+    <strong class="cover__title">{{ doc.title }}</strong>
+    <span class="cover__subject">{{ doc.subject }}</span>
+  </div>
+  <div class="title-page__bar">
+  <a class="btn btn--quiet back" href="/?closing={{ doc.id }}">
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Voltar à estante
+  </a>
+  <nav class="crumbs" aria-label="Onde você está">
+    <a href="/">Estante</a>
+    {% if doc.category %}<span aria-hidden="true">/</span> <span>{{ doc.category }}</span>{% endif %}
+    <span aria-hidden="true">/</span> <span>{{ doc.subject }}</span>
+  </nav>
+  </div>
   <h1>{{ doc.title }}</h1>
-  <p>{{ doc.subject }} · <a href="/documents/{{ doc.id }}/pdf" target="_blank">abrir PDF</a></p>
-</hgroup>
-<p>{{ doc.overview }}</p>
+  <p class="lead">{{ doc.overview }}</p>
+  <a class="btn btn--quiet" href="{{ pdf }}" target="_blank" rel="noopener">Abrir o PDF da aula</a>
+</header>
 
-{% for t in topics %}
-<article>
-  <header>
-    <a href="/topics/{{ t.id }}"><strong>{{ t.title }}</strong></a><br>
-    <span class="muted">
-      p. {% for p in t.pages %}<a href="/documents/{{ doc.id }}/pdf#page={{ p }}" target="_blank">{{ p }}</a>{{ ", " if not loop.last }}{% endfor %}
-      {% set s = stats.get(t.id) %}
-      {% if s %} · {{ s.attempts }} respostas, média {{ "%.1f" | format(s.avg_score) }}/10{% endif %}
-    </span>
-  </header>
-  <p>{{ t.summary }}</p>
-  <ul>{% for k in t.key_points %}<li>{{ k }}</li>{% endfor %}</ul>
-  <a href="/topics/{{ t.id }}" role="button" class="outline">Estudar este tópico</a>
-</article>
-{% endfor %}
+<div class="reader">
+  <nav class="toc" aria-labelledby="toc-title">
+    <h2 id="toc-title">Sumário</h2>
+    <ol>
+      {% for t in topics %}
+      <li><a href="#topic-{{ t.id }}"><span class="toc__title">{{ t.title }}</span>{% if t.pages %}<span class="toc__page num" aria-label="página {{ t.pages[0] }}">{{ t.pages[0] }}</span>{% endif %}</a></li>
+      {% endfor %}
+    </ol>
+  </nav>
+
+  <div class="chapters">
+    {% for t in topics %}
+    {% set s = stats.get(t.id) %}
+    <article class="chapter" id="topic-{{ t.id }}" tabindex="-1" aria-labelledby="topic-{{ t.id }}-title">
+      <header class="chapter__head">
+        <span class="chapter__num num" aria-hidden="true">{{ loop.index }}</span>
+        <h2 id="topic-{{ t.id }}-title">{{ t.title }}</h2>
+      </header>
+      {% if t.pages %}
+      <p class="chapter__pages">Páginas do PDF: {% for p in t.pages %}<a href="{{ pdf }}#page={{ p }}" target="_blank" rel="noopener">{{ p }}</a>{{ ", " if not loop.last }}{% endfor %}</p>
+      {% endif %}
+      <p class="chapter__summary">{{ t.summary }}</p>
+      <ul class="chapter__points">{% for k in t.key_points %}<li>{{ k }}</li>{% endfor %}</ul>
+      <footer class="chapter__foot">
+        <a class="btn btn--inline" href="/topics/{{ t.id }}">Estudar este tópico</a>
+        <span class="chapter__stats">
+          {% if s %}{{ s.attempts }} {{ "resposta" if s.attempts == 1 else "respostas" }}, média <span class="num">{{ "%.1f" | format(s.avg_score) | replace(".", ",") }}</span> de 10{% else %}Ainda não praticado{% endif %}
+        </span>
+      </footer>
+    </article>
+    {% endfor %}
+  </div>
+</div>
 {% endblock %}

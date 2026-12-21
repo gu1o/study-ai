@@ -1,54 +1,108 @@
 {% extends "base.html" %}
 {% block title %}{{ topic.title }} · study-ai{% endblock %}
+{% block styles %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="/static/topic.css">
+<script type="speculationrules">{"prerender": [{"where": {"selector_matches": ".back"}, "eagerness": "moderate"}]}</script>
+{% endblock %}
 {% block content %}
 {% set levels = {"easy": "fácil", "medium": "média", "hard": "difícil"} %}
-<hgroup>
+{% set summary_url = "/documents/" ~ doc.id %}
+<header class="topic-head">
+  <div class="title-page__bar">
+    <a class="btn btn--quiet back" href="{{ summary_url }}#topic-{{ topic.id }}">
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Voltar ao resumo
+    </a>
+    <nav class="crumbs" aria-label="Onde você está">
+      <a href="/">Estante</a>
+      <span aria-hidden="true">/</span> <a href="{{ summary_url }}">{{ doc.title }}</a>
+      <span aria-hidden="true">/</span> <span aria-current="page">{{ topic.title }}</span>
+    </nav>
+  </div>
   <h1>{{ topic.title }}</h1>
-  <p><a href="/documents/{{ doc.id }}">← {{ doc.title }}</a></p>
-</hgroup>
+  <p class="lead">{{ topic.summary }}</p>
+  {% if topic.key_points %}
+  <section class="keypoints" aria-labelledby="kp-title">
+    <h2 id="kp-title">Pontos-chave</h2>
+    <ul>{% for k in topic.key_points %}<li>{{ k }}</li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+</header>
 
-<details>
-  <summary>Resumo e pontos-chave</summary>
-  <p>{{ topic.summary }}</p>
-  <ul>{% for k in topic.key_points %}<li>{{ k }}</li>{% endfor %}</ul>
-</details>
-
-<article>
-  <form method="post" action="/topics/{{ topic.id }}/questions"
-        onsubmit="const b = this.querySelector('button'); b.disabled = true; b.ariaBusy = 'true'; b.textContent = 'Gerando…';">
-    <div class="grid">
-      <label>Múltipla escolha <input type="number" name="n_multiple_choice" value="5" min="0" max="10"></label>
-      <label>Discursivas <input type="number" name="n_open_ended" value="2" min="0" max="5"></label>
-      <label>Dificuldade
-        <select name="difficulty">
-          {% for value, label in levels.items() %}
-            <option value="{{ value }}" {{ "selected" if value == "medium" }}>{{ label | capitalize }}</option>
-          {% endfor %}
-        </select>
-      </label>
+<div class="practice">
+  <form class="upload" method="post" action="/topics/{{ topic.id }}/questions"
+        onsubmit="const b = this.querySelector('button[type=submit]'); b.disabled = true; b.ariaBusy = 'true'; b.textContent = 'Gerando…';">
+    <h2 class="upload__title">Gerar questões</h2>
+    <div class="field-pair">
+      <div class="field">
+        <label for="n_mc">Múltipla escolha</label>
+        <input id="n_mc" type="number" name="n_multiple_choice" value="5" min="0" max="10" inputmode="numeric">
+      </div>
+      <div class="field">
+        <label for="n_open">Discursivas</label>
+        <input id="n_open" type="number" name="n_open_ended" value="2" min="0" max="5" inputmode="numeric">
+      </div>
     </div>
-    <button>Gerar questões</button>
-  </form>
-</article>
-
-{% for q in questions %}
-<article>
-  <p><strong>{{ loop.index }}.</strong> {{ q.statement }} <span class="muted">({{ levels[q.difficulty] }})</span></p>
-  <form hx-post="/questions/{{ q.id }}/answer" hx-target="#result-{{ q.id }}" hx-disabled-elt="find button">
-    {% if q.kind == "multiple_choice" %}
-      <fieldset>
-        {% for opt in q.options %}
-          <label><input type="radio" name="answer" value="{{ loop.index0 }}" required> {{ "%c" | format(65 + loop.index0) }}) {{ opt }}</label>
+    <fieldset class="field">
+      <legend class="field__label">Dificuldade</legend>
+      <div class="picks">
+        {% for value, label in levels.items() %}
+        <label class="pick pick--radio"><input type="radio" name="difficulty" value="{{ value }}" {{ "checked" if value == "medium" }}>{{ label | capitalize }}</label>
         {% endfor %}
-      </fieldset>
-    {% else %}
-      <textarea name="answer" rows="5" maxlength="5000" required placeholder="Sua resposta"></textarea>
-    {% endif %}
-    <button class="outline">Responder</button>
+      </div>
+    </fieldset>
+    <button class="btn" type="submit">Gerar questões</button>
+    <progress class="upload__progress" max="100" value="0" aria-label="Progresso das novas questões" hidden></progress>
+    <p class="upload__note" aria-live="polite">Leva até um minuto. As novas entram no fim da lista.</p>
   </form>
-  <div id="result-{{ q.id }}"></div>
-</article>
-{% else %}
-<p class="muted">Nenhuma questão ainda. Gere acima.</p>
-{% endfor %}
+
+  <section class="exercises" aria-labelledby="ex-title">
+    <header class="exercises__head">
+      <h2 id="ex-title">Exercícios</h2>
+      <span class="count">{{ questions | length }} {{ "questão" if questions | length == 1 else "questões" }}</span>
+    </header>
+    {% if questions %}
+    <ol class="questions">
+      {% for q in questions %}
+      <li class="question" id="q-{{ q.id }}">
+        <div class="question__head">
+          <span class="question__num num" aria-hidden="true">{{ loop.index }}</span>
+          <p class="question__statement" id="q-{{ q.id }}-text">{{ q.statement }}</p>
+          <span class="tag">{{ "múltipla escolha" if q.kind == "multiple_choice" else "discursiva" }}, {{ levels[q.difficulty] }}</span>
+        </div>
+        <form class="question__form" hx-post="/questions/{{ q.id }}/answer" hx-target="#result-{{ q.id }}" hx-disabled-elt="find button">
+          {% if q.kind == "multiple_choice" %}
+          <fieldset class="options" aria-labelledby="q-{{ q.id }}-text">
+            {% for opt in q.options %}
+            <label class="option"><input type="radio" name="answer" value="{{ loop.index0 }}" required><span class="option__letter" aria-hidden="true">{{ "%c" | format(65 + loop.index0) }}</span><span>{{ opt }}</span></label>
+            {% endfor %}
+          </fieldset>
+          {% else %}
+          <textarea class="answer" name="answer" rows="5" maxlength="5000" required placeholder="Escreva sua resposta" aria-labelledby="q-{{ q.id }}-text"></textarea>
+          {% endif %}
+          <button class="btn btn--quiet btn--inline" type="submit">Responder</button>
+        </form>
+        <div class="result" id="result-{{ q.id }}" aria-live="polite"></div>
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}
+    <p class="exercises__empty">Nenhuma questão ainda. Escolha quantas quer e gere ao lado.</p>
+    {% endif %}
+  </section>
+</div>
+
+<dialog class="modal" id="generate-error" aria-labelledby="generate-error-title">
+  <h2 id="generate-error-title">Não foi possível gerar as questões</h2>
+  <p class="modal__body"></p>
+  <p class="modal__hint">Nada foi salvo. As escolhas continuam no formulário para tentar de novo.</p>
+  <form method="dialog"><button class="btn" autofocus>Entendi</button></form>
+</dialog>
+<div class="toasts" role="status" aria-live="polite"></div>
+
+<script src="/static/feedback.js" defer></script>
+<script src="/static/topic.js" defer></script>
 {% endblock %}

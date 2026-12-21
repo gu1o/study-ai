@@ -1,0 +1,111 @@
+/* Hallmark · shape: app screen, a reader · genre: editorial · theme: brand · redesign: full
+ * paper: oklch(100% 0 0) · accent: oklch(51% 0.13 240) · display: EB Garamond · body: IBM Plex Sans
+ * nav: kept, a wordmark top bar and a crumb back to the shelf · signature: the lesson set as a book, a title page, a table of contents and numbered chapters · states: no stats, practised
+ * axes: light/roman-serif/cool · posture: reader, the contents beside the text · surface: absolute-white · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, a page of words by nature; the chapter numerals and the contents' leaders carry the book */
+/* Hallmark · dismissed F1 · the straight quotes are Jinja and HTML attribute syntax in the template, not prose */
+/* shell, tokens and .btn come from the home sheet */
+@import url("./home.css");
+
+/* ── Title page ────────────────────────────────────── */
+.title-page { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; column-gap: var(--space-3xl); justify-items: start; align-content: start; gap: var(--space-lg); margin-block: var(--space-xl) var(--space-2xl); padding-bottom: var(--space-2xl); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.title-page h1 { max-width: 22ch; font-size: clamp(var(--text-3xl), 5vw, 3.4rem); color: var(--color-ink); }
+.title-page .lead { max-width: 62ch; font-size: var(--text-lg); line-height: 1.6; }
+
+.title-page > :not(.cover) { grid-column: 1; }
+
+/* the front cover of the book just opened on the shelf, in the same colour */
+.cover { grid-column: 2; grid-row: 1 / span 4; display: grid; align-content: center; gap: var(--space-sm); width: 100%; aspect-ratio: 0.72; padding: var(--space-xl) var(--space-lg); border-radius: 2px 6px 6px 2px; background: var(--color-accent); color: var(--color-accent-ink); text-align: center; box-shadow: inset 8px 0 0 color-mix(in oklab, var(--color-ink) 22%, transparent), 0 18px 30px -22px color-mix(in oklab, var(--color-ink) 60%, transparent); position: relative; }
+.cover::before, .cover::after { content: ""; position: absolute; inset-inline: 12%; height: 6px; border-block: 1px solid currentColor; opacity: 0.45; }
+.cover::before { top: 4%; }
+.cover::after { bottom: 4%; }
+.cover__title { font: var(--display-weight) var(--text-xl)/1.15 var(--font-display); text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
+.cover__subject { font-size: var(--text-sm); opacity: 0.85; }
+.cover--c1 { background: var(--color-secondary); }
+.cover--c2 { background: var(--color-paper-3); color: var(--color-ink); }
+.cover--c3 { background: var(--color-accent-2); }
+.cover--c4 { background: var(--color-ink-2); }
+
+.title-page__bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-lg); }
+.back { gap: var(--space-xs); min-height: 40px; padding-inline: var(--space-sm) var(--space-md); }
+.back svg { transition: transform var(--dur-short) var(--ease-out); }
+.back:hover svg { transform: translateX(-3px); }
+
+.crumbs { display: flex; flex-wrap: wrap; gap: var(--space-xs); font-size: var(--text-sm); color: var(--color-muted); }
+.crumbs a { color: var(--color-accent); }
+.crumbs a:hover { color: var(--color-accent-2); }
+
+a.btn { text-decoration: none; }
+.btn--inline { width: auto; }
+.btn--quiet { width: auto; background: var(--color-paper); color: var(--color-accent); }
+.btn--quiet:hover { background: color-mix(in oklab, var(--color-accent) 6%, var(--color-paper)); color: var(--color-accent-2); }
+
+/* ── Reader: contents beside the chapters ──────────── */
+/* smooth scrolling is per click in document.js: as a page-wide rule it also animated the jump to #topic-N on arrival, dragging the page under the turning leaf */
+.reader { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: var(--space-3xl); align-items: start; }
+
+.toc { position: sticky; top: var(--space-lg); }
+.toc h2 { margin-bottom: var(--space-md); font-size: var(--text-2xl); color: var(--color-ink); }
+.toc ol { display: grid; margin: 0; padding: 0; list-style: none; counter-reset: toc; border-top: 3px solid var(--color-secondary-2); }
+.toc li { counter-increment: toc; border-bottom: var(--rule-hair) solid var(--color-rule); }
+.toc a { display: flex; align-items: baseline; gap: var(--space-xs); min-height: 44px; padding: var(--space-sm) var(--space-xs) var(--space-sm) var(--space-sm); color: var(--color-ink-2); text-decoration: none; transition: color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out); }
+.toc a::before { content: counter(toc); min-width: 1.25rem; font-family: var(--font-display); color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.toc__title { flex: 0 1 auto; min-width: 0; }
+.toc__page { flex: none; margin-left: auto; padding-left: var(--space-xs); color: var(--color-muted); }
+.toc a:hover, .toc a:hover::before { color: var(--color-accent); }
+.toc a:active { background: var(--color-paper-3); }
+/* the chapter being read: set by document.js as the page scrolls; one marker slides behind the items */
+.toc li { position: relative; z-index: 1; }
+.toc__marker { position: absolute; top: 0; left: 0; width: 100%; height: 100px; background: color-mix(in oklab, var(--color-accent) 7%, var(--color-paper)); box-shadow: inset 3px 0 0 var(--color-accent); transform-origin: top; opacity: 0; pointer-events: none; }
+.toc__marker.is-on { opacity: 1; transition: transform var(--dur-long) var(--ease-out), opacity var(--dur-short) var(--ease-out); }
+.toc a[aria-current] { color: var(--color-accent-2); }
+.toc a[aria-current]::before { color: var(--color-accent); }
+.toc a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+/* ── Chapters ──────────────────────────────────────── */
+.chapters { display: grid; gap: var(--space-3xl); }
+.chapter:focus { outline: none; } /* focused only as the target of a contents link */
+.chapter { display: grid; gap: var(--space-md); max-width: 44rem; }
+.chapter__head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: var(--space-md); }
+.chapter__num { font: var(--display-weight) var(--text-3xl)/1 var(--font-display); color: var(--color-accent); }
+.chapter__head h2 { max-width: none; font-size: var(--text-3xl); color: var(--color-ink); }
+.chapter__pages { font-size: var(--text-sm); color: var(--color-muted); }
+.chapter__pages a { color: var(--color-accent); }
+.chapter__pages a:hover { color: var(--color-accent-2); }
+.chapter__summary { font-size: var(--text-lg); line-height: 1.6; color: var(--color-ink); }
+.chapter__points { display: grid; gap: var(--space-sm); margin: 0; padding-left: var(--space-lg); }
+.chapter__points li::marker { color: var(--color-secondary); }
+.chapter__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-lg); margin-top: var(--space-sm); padding-top: var(--space-md); border-top: var(--rule-hair) solid var(--color-rule); }
+.chapter__stats { font-size: var(--text-sm); color: var(--color-muted); }
+
+.crumbs a:focus-visible, .chapter__pages a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+@media (max-width: 60rem) {
+  .reader { grid-template-columns: minmax(0, 1fr); gap: var(--space-2xl); }
+  .toc { position: relative; }
+  .title-page { grid-template-columns: minmax(0, 1fr); }
+  .cover { display: none; }
+  .title-page { margin-block: var(--space-lg) var(--space-xl); padding-bottom: var(--space-xl); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toc a, .toc__marker.is-on, .back svg { transition: none; }
+  .back:hover svg { transform: none; }
+}
+
+/* ── Turning the page: summary <-> topic ───────────── */
+/* types are set on pagereveal in base.html; the cross-document transition itself is only on without reduced motion (base.html) */
+/* forward: the summary is a leaf lifting off the right and swinging over the spine at the left edge, the topic lies under it */
+html:active-view-transition-type(page-forward)::view-transition-old(root) { z-index: 1; transform-origin: left center; mix-blend-mode: normal; backface-visibility: hidden; animation: leaf-turn 900ms var(--ease-in-out) both; }
+html:active-view-transition-type(page-forward)::view-transition-new(root) { mix-blend-mode: normal; animation: leaf-uncover 900ms var(--ease-out) both; }
+/* back: the summary leaf swings back from the spine and lies down over the topic */
+html:active-view-transition-type(page-back)::view-transition-new(root) { z-index: 1; transform-origin: left center; mix-blend-mode: normal; backface-visibility: hidden; animation: leaf-turn 900ms var(--ease-in-out) reverse both; }
+html:active-view-transition-type(page-back)::view-transition-old(root) { mix-blend-mode: normal; animation: leaf-uncover 900ms var(--ease-in) reverse both; }
+/* the leaf turns in place: no slide between the two pages' geometry */
+html:active-view-transition-type(page-forward, page-back)::view-transition-group(root) { animation: none; }
+@keyframes leaf-turn {
+  from { transform: perspective(4800px) rotateY(0deg); filter: brightness(1); }
+  to { transform: perspective(4800px) rotateY(-95deg); filter: brightness(0.9); }
+}
+/* the page underneath sits in the shadow of the lifted leaf until it is gone */
+@keyframes leaf-uncover { from { filter: brightness(0.8); } to { filter: brightness(1); } }
+

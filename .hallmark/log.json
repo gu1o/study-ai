@@ -1,0 +1,18 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "brand",
+  "axes": "light/roman-serif/cool",
+  "nav": "kept top bar",
+  "signature": "the shelf of book spines",
+  "waived": [
+   "7b"
+  ],
+  "prompt": "study tool home: upload a class PDF, browse lessons by subject",
+  "entry": "/",
+  "date": "2026-12-21"
+ }
+]
