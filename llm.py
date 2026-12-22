@@ -147,21 +147,34 @@ def generate_questions(
         f"Crie questões sobre o tópico \"{topic.title}\" (páginas {topic.pages}) do material.\n"
         f"Pontos-chave: {topic.key_points}\n"
         f"Dificuldade: {levels[difficulty]}.\n\n"
-        f"- {n_multiple_choice} de múltipla escolha com 4 alternativas. As erradas devem ser "
-        "plausíveis, refletindo erros conceituais comuns. correct_index começa em 0. "
-        "explanation justifica a certa e cada errada, citando-as pelo conteúdo, nunca por "
-        "letra, número ou posição (as alternativas serão embaralhadas).\n"
-        f"- {n_open_ended} discursivas, com rubric (itens que uma resposta completa deve cobrir) "
-        "e model_answer.\n"
-        "Em todas, source_page e source_quote (trecho literal do PDF) que sustentam o gabarito."
     )
+    # a kind asked zero times is ruled out explicitly: "0 discursivas" alone still got some written
+    if n_multiple_choice:
+        prompt += (
+            f"- {n_multiple_choice} de múltipla escolha com 4 alternativas. As erradas devem ser "
+            "plausíveis, refletindo erros conceituais comuns. correct_index começa em 0. "
+            "explanation justifica a certa e cada errada, citando-as pelo conteúdo, nunca por "
+            "letra, número ou posição (as alternativas serão embaralhadas).\n"
+        )
+    else:
+        prompt += "- Nenhuma de múltipla escolha: multiple_choice deve ser uma lista vazia.\n"
+    if n_open_ended:
+        prompt += (
+            f"- {n_open_ended} discursivas, com rubric (itens que uma resposta completa deve cobrir) "
+            "e model_answer.\n"
+        )
+    else:
+        prompt += "- Nenhuma discursiva: open_ended deve ser uma lista vazia.\n"
+    prompt += "Em todas, source_page e source_quote (trecho literal do PDF) que sustentam o gabarito."
     if avoid:
         prompt += "\n\nNão repita nem parafraseie estas questões já existentes:\n" + "\n".join(
             f"- {s}" for s in avoid
         )
     qs = _ask(prompt, QuestionSet, pdf)
+    # the model does not always keep to the counts; never store more than was asked
+    qs.open_ended = qs.open_ended[:n_open_ended]
     # LLM output is untrusted: drop questions whose answer key points outside the options.
-    qs.multiple_choice = [q for q in qs.multiple_choice if 0 <= q.correct_index < len(q.options)]
+    qs.multiple_choice = [q for q in qs.multiple_choice if 0 <= q.correct_index < len(q.options)][:n_multiple_choice]
     # LLMs favor putting the right answer first; shuffle so its position carries no signal.
     for q in qs.multiple_choice:
         correct = q.options[q.correct_index]

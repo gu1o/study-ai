@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500&family=IBM+Plex+Sans:wght@400;600&display=swap">
 <link rel="stylesheet" href="/static/topic.css">
-<script type="speculationrules">{"prerender": [{"where": {"selector_matches": ".back"}, "eagerness": "moderate"}]}</script>
+<script type="speculationrules">{"prerender": [{"where": {"selector_matches": ".back, .crumbs a"}, "eagerness": "moderate"}]}</script>
 {% endblock %}
 {% block content %}
 {% set levels = {"easy": "fácil", "medium": "média", "hard": "difícil"} %}
@@ -17,8 +17,8 @@
       Voltar ao resumo
     </a>
     <nav class="crumbs" aria-label="Onde você está">
-      <a href="/">Estante</a>
-      <span aria-hidden="true">/</span> <a href="{{ summary_url }}">{{ doc.title }}</a>
+      <a href="/?closing={{ doc.id }}">Estante</a>
+      <span aria-hidden="true">/</span> <a href="{{ summary_url }}#topic-{{ topic.id }}">{{ doc.title }}</a>
       <span aria-hidden="true">/</span> <span aria-current="page">{{ topic.title }}</span>
     </nav>
   </div>

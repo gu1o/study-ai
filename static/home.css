@@ -7,7 +7,7 @@
 /* Hallmark · reworded onsubmit querySelector("button") to querySelector("button[type=submit]") · the subject picks are buttons too, and the busy state must land on the submit */
 /* Hallmark · dismissed F17 · the spine titles are set vertically (writing-mode: vertical-rl), so a 68px-wide book holds two upright lines, not nine squeezed ones */
 /* Hallmark · dismissed F1 · the straight quotes are Jinja and HTML attribute syntax in the templates, not prose */
-/* Hallmark · dismissed 23 · .book__fill is inset: 0 inside one book spine and grows by transform: scaleY, 3 to 5.5rem wide, never a viewport-scale fill; its loop runs only while an upload is in flight, as a loading indicator */
+/* Hallmark · dismissed 23 · .book__fill is inset: 0 inside one book spine and grows by transform: scaleY, 3 to 5.75rem wide, never a viewport-scale fill; its loop runs only while an upload is in flight, as a loading indicator */
 @import url("./tokens.css");
 @import url("./base.css");
 
@@ -64,6 +64,8 @@ main.container { padding-block: var(--space-lg) var(--space-3xl); }
 .btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
 .btn[aria-busy="true"] { cursor: progress; }
+.btn--quiet { width: auto; background: var(--color-paper); color: var(--color-accent); }
+.btn--quiet:hover { background: color-mix(in oklab, var(--color-accent) 6%, var(--color-paper)); color: var(--color-accent-2); }
 .upload__note { margin-top: calc(-1 * var(--space-sm)); font-size: var(--text-sm); color: var(--color-muted); text-align: center; }
 /* the same progress as the book on the shelf, for when the shelf is scrolled away */
 .upload__progress { display: block; width: 100%; height: 6px; margin-top: calc(-1 * var(--space-xs)); border: 0; border-radius: var(--radius-pill); overflow: hidden; appearance: none; background: var(--color-paper-3); }
@@ -77,10 +79,19 @@ main.container { padding-block: var(--space-lg) var(--space-3xl); }
 .count { font-size: var(--text-sm); color: var(--color-muted); white-space: nowrap; }
 
 /* a bookcase is one category: its name over a heavy top rule, its subjects as shelves */
-.bookcase__head { display: flex; align-items: baseline; gap: var(--space-sm); margin-bottom: var(--space-xl); padding-top: var(--space-md); border-top: 3px solid var(--color-secondary-2); }
+.bookcase__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-sm); margin-bottom: var(--space-xl); padding-top: var(--space-md); border-top: 3px solid var(--color-secondary-2); }
 .bookcase__head h2 { font-size: var(--text-3xl); color: var(--color-ink); }
-.bookcase__shelves { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--space-2xl) var(--space-xl); align-items: start; }
-.shelf__head { display: flex; align-items: baseline; gap: var(--space-sm); margin-bottom: var(--space-md); }
+/* as many equal columns as fit; each shelf spans two rows of a subgrid (head, board), so in a row every name
+   sits on the same line above it and every board is at the same height, whatever wraps */
+.bookcase__shelves { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); column-gap: var(--space-xl); margin-bottom: calc(-1 * var(--space-2xl)); /* the last row's board margin */ }
+.shelf { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
+.shelf > .shelf__head { align-self: end; }
+.shelf > .shelf__books { margin-bottom: var(--space-2xl); }
+.shelf--empty { display: block; grid-row: auto; }
+.shelf__head { display: grid; gap: var(--space-2xs); margin-bottom: var(--space-md); }
+/* under the subject's name: its count on the left, its action held to the right edge */
+.shelf__meta { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-sm); }
+.shelf__head .retitle { flex: none; width: 100%; }
 .shelf__head :is(h2, h3) { font-size: var(--text-2xl); color: var(--color-ink); }
 .bookcase__head + .bookcase__shelves .shelf__head h3 { font-size: var(--text-xl); }
 
@@ -88,19 +99,19 @@ main.container { padding-block: var(--space-lg) var(--space-3xl); }
 .shelf__books { display: flex; align-items: flex-end; gap: var(--space-xs); height: 14.5rem; margin: 0; padding: var(--space-md) var(--space-md) 0; list-style: none; overflow-x: auto; overscroll-behavior-x: contain; border-bottom: 12px solid var(--color-secondary-2); box-shadow: 0 10px 14px -12px color-mix(in oklab, var(--color-ink) 45%, transparent); background: linear-gradient(to bottom, transparent, color-mix(in oklab, var(--color-paper-3) 60%, transparent)); }
 .shelf__books li { flex: none; padding-top: var(--space-xs); }
 
-.book { position: relative; display: flex; justify-content: center; height: 12rem; width: 3rem; padding: var(--space-lg) var(--space-2xs); border-radius: 3px 3px 0 0; background: var(--color-accent); color: var(--color-accent-ink); text-decoration: none; box-shadow: inset 3px 0 0 color-mix(in oklab, var(--color-paper) 18%, transparent), inset -3px 0 0 color-mix(in oklab, var(--color-ink) 22%, transparent); transition: transform var(--dur-short) var(--ease-out); }
+.book { position: relative; display: flex; justify-content: center; height: 12rem; width: 3rem; padding: var(--space-lg) var(--space-2xs); border-radius: var(--radius-spine) var(--radius-spine) 0 0; background-color: var(--color-accent); background-image: linear-gradient(to right, color-mix(in oklab, var(--color-ink) 20%, transparent), transparent 30% 62%, color-mix(in oklab, var(--color-ink) 24%, transparent)); /* only darkens: the title's ground never gets lighter than the book */ color: var(--color-accent-ink); text-decoration: none; transition: transform var(--dur-short) var(--ease-out); }
 .book--w2 { width: 4.25rem; }
-.book--w3 { width: 5.5rem; }
+.book--w3 { width: 5.75rem; }
 .book::before, .book::after { content: ""; position: absolute; inset-inline: 6px; height: 4px; border-block: 1px solid currentColor; opacity: 0.45; }
 .book::before { top: 8px; }
 .book::after { bottom: 8px; }
-.book span { writing-mode: vertical-rl; overflow: hidden; font: var(--display-weight) var(--text-md)/1.15 var(--font-display); letter-spacing: 0.01em; text-wrap: balance; }
+.book span { writing-mode: vertical-rl; overflow: hidden; font: var(--display-weight) var(--text-md)/1.3 var(--font-display); letter-spacing: 0.01em; text-wrap: balance; }
 
 /* colour and height follow the lesson id, so a book keeps its look wherever it stands */
-.book--c1 { background: var(--color-secondary); height: 13rem; }
-.book--c2 { background: var(--color-paper-3); color: var(--color-ink); height: 11.25rem; }
-.book--c3 { background: var(--color-accent-2); height: 12.5rem; }
-.book--c4 { background: var(--color-ink-2); height: 11.75rem; }
+.book--c1 { background-color: color-mix(in oklab, var(--color-secondary) 80%, var(--color-ink)); /* shelf slate deepened: white titles at 6.4:1 */ height: 13rem; }
+.book--c2 { background-color: var(--color-paper-3); color: var(--color-ink); height: 11.25rem; }
+.book--c3 { background-color: var(--color-accent-2); height: 12.5rem; }
+.book--c4 { background-color: var(--color-ink-2); height: 11.75rem; }
 
 .book:hover { transform: translateY(-6px); }
 .book:active { transform: translateY(-2px); }
@@ -110,9 +121,11 @@ main.container { padding-block: var(--space-lg) var(--space-3xl); }
 
 /* ── A lesson being added ──────────────────────────── */
 /* it drops onto the shelf as an outline and fills up over the expected minute, a light running up the spine while the summary is written */
-.is-pending { animation: book-in var(--dur-long) var(--ease-out) both; }
+/* a book arriving on a shelf (uploaded, or moved in with its subject) is dropped onto the board and bounces once as it lands */
+.is-pending, .book.is-arriving { animation: arrive-drop 620ms var(--ease-out) both; }
+.book.is-arriving { animation-delay: calc(var(--i, 0) * 80ms); }
+@keyframes arrive-drop { from { opacity: 0; transform: translateY(-3rem); } 60% { opacity: 1; transform: translateY(0); } 78% { transform: translateY(-6px); } }
 .shelf.is-new, .bookcase.is-new { animation: rise-in var(--dur-long) var(--ease-out) both; }
-@keyframes book-in { from { opacity: 0; transform: translateY(-2.5rem); } }
 @keyframes rise-in { from { opacity: 0; transform: translateY(8px); } }
 
 /* an empty outline that is built up from the board as the estimated time passes, like a vertical progress bar */
@@ -171,15 +184,15 @@ main.container { padding-block: var(--space-lg) var(--space-3xl); }
 /* a 3D book: cover (hinged on the spine), first page, page edges, back, spine; sizes come from the clicked book */
 .book.is-lifted { visibility: hidden; }
 .is-closing main { visibility: hidden; }
-.flight { position: fixed; inset: 0; z-index: var(--z-modal); cursor: pointer; }
+.flight { position: fixed; inset: 0; z-index: var(--z-modal); }
 .flight__shade, .flight__veil { position: absolute; inset: 0; opacity: 0; }
 .flight__shade { background: color-mix(in oklab, var(--color-ink) 35%, transparent); }
 .flight__veil { background: var(--color-paper); }
 .fb { position: absolute; top: 0; left: 0; width: var(--w); height: var(--h); transform-style: preserve-3d; }
 .fb > *, .fb__cover > * { position: absolute; backface-visibility: hidden; }
 .fb__cover { inset: 0; transform-style: preserve-3d; transform-origin: left center; transform: translateZ(calc(var(--d) / 2)); }
-.fb__front, .fb__lining, .fb__back { inset: 0; border-radius: 2px 5px 5px 2px; }
-.fb__front { display: grid; align-content: center; gap: calc(var(--w) * 0.04); padding: calc(var(--w) * 0.12); background: var(--fb-bg); color: var(--fb-fg); text-align: center; box-shadow: inset calc(var(--w) * 0.03) 0 0 color-mix(in oklab, var(--color-ink) 22%, transparent); }
+.fb__front, .fb__lining, .fb__back { inset: 0; border-radius: var(--radius-hinge) var(--radius-card) var(--radius-card) var(--radius-hinge); }
+.fb__front { display: grid; align-content: center; gap: calc(var(--w) * 0.04); padding: calc(var(--w) * 0.12); background-color: var(--fb-bg); background-image: linear-gradient(to right, color-mix(in oklab, var(--color-ink) 24%, transparent), color-mix(in oklab, var(--color-ink) 8%, transparent) 4%, transparent 12%); color: var(--fb-fg); text-align: center; }
 .fb__front::before, .fb__front::after, .fb__spine::before, .fb__spine::after { content: ""; position: absolute; inset-inline: 12%; height: calc(var(--h) * 0.02); border-block: 1px solid currentColor; opacity: 0.45; }
 .fb__front::before, .fb__spine::before { top: 4%; }
 .fb__front::after, .fb__spine::after { bottom: 4%; }
@@ -190,7 +203,7 @@ main.container { padding-block: var(--space-lg) var(--space-3xl); }
 .fb__note { font-size: calc(var(--w) * 0.045); color: var(--color-muted); }
 .fb__back { background: var(--fb-bg); transform: rotateY(180deg) translateZ(calc(var(--d) / 2)); }
 .fb__spine { top: 0; left: calc((var(--w) - var(--d)) / 2); display: flex; justify-content: center; width: var(--d); height: var(--h); padding: calc(var(--h) * 0.125) calc(var(--d) * 0.08); background: var(--fb-bg); color: var(--fb-fg); transform: rotateY(-90deg) translateZ(calc(var(--w) / 2)); }
-.fb__spine span { writing-mode: vertical-rl; overflow: hidden; font: var(--display-weight) var(--fs)/1.15 var(--font-display); text-wrap: balance; }
+.fb__spine span { writing-mode: vertical-rl; overflow: hidden; font: var(--display-weight) var(--fs)/1.3 var(--font-display); text-wrap: balance; }
 .fb__edge { top: 3px; left: calc((var(--w) - var(--d)) / 2); width: calc(var(--d) - 2px); height: calc(var(--h) - 6px); background: repeating-linear-gradient(to right, var(--color-paper) 0 2px, var(--color-paper-3) 2px 3px); transform: rotateY(90deg) translateZ(calc(var(--w) / 2 - 4px)); }
 .fb__top, .fb__bottom { top: calc((var(--h) - var(--d)) / 2); left: 0; width: calc(var(--w) - 4px); height: calc(var(--d) - 2px); background: repeating-linear-gradient(to bottom, var(--color-paper) 0 2px, var(--color-paper-3) 2px 3px); }
 .fb__top { transform: rotateX(90deg) translateZ(calc(var(--h) / 2 - 3px)); }
@@ -202,8 +215,28 @@ main.container { padding-block: var(--space-lg) var(--space-3xl); }
   .upload { position: static; }
   .page-head { margin-block: var(--space-lg); }
 }
+
+/* renaming a category or a lesson: a quiet toggle that unfolds a one-line form */
+
+/* renaming a category: the heading gives way to a field set in the heading's own type */
+.retitle__open { padding: 0; border: 0; background: none; color: var(--color-accent); font: inherit; font-size: var(--text-sm); cursor: pointer; border-radius: var(--radius-input); }
+.retitle__open:hover { color: var(--color-accent-2); text-decoration: underline; }
+.retitle__open:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.retitle { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); flex: 1; min-width: 0; }
+.retitle__input { flex: 1 1 16rem; min-width: 0; min-height: 44px; padding: 0 var(--space-xs); border: 0; border-bottom: 2px solid var(--color-muted); border-radius: 0; background: var(--color-paper-2); color: var(--color-ink); font: var(--display-weight) var(--text-3xl)/1.2 var(--font-display); letter-spacing: var(--tracking-display); outline: none; transition: border-color var(--dur-short) var(--ease-out); }
+.retitle__input::placeholder { color: var(--color-muted); }
+/* focus shows as the underline turning accent, not a box around the field */
+.retitle__input:focus-visible { border-bottom-color: var(--color-focus); }
+.shelf__head .retitle__input { font-size: var(--text-xl); }
+.retitle .picks { flex-basis: 100%; }
+.retitle__input::-webkit-calendar-picker-indicator { display: none !important; }
+.retitle .btn { width: auto; }
+.shelf__head .is-entering, .bookcase__head .is-entering, .title-page .is-entering { animation: rise-in var(--dur-long) var(--ease-out) both; }
+.shelf__head .is-leaving, .bookcase__head .is-leaving, .title-page .is-leaving { animation: fade-out var(--dur-short) var(--ease-in) forwards; }
+
 @media (prefers-reduced-motion: reduce) {
-  .is-pending, .shelf.is-new, .bookcase.is-new { animation: none; }
+  :is(.bookcase__head, .shelf__head, .title-page) :is(.is-entering, .is-leaving) { animation: none; }
+  .is-pending, .book.is-arriving, .shelf.is-new, .bookcase.is-new { animation: none; }
   .book--pending.is-working .book__fill::after { animation: none; opacity: 0; }
   .book__fill { transition: none; }
   .book.is-done, .toast, .toast.is-leaving, .upload__progress:not([hidden]), .upload__progress.is-leaving, .is-pending.is-leaving, .shelf.is-leaving, .bookcase.is-leaving { animation: none; }

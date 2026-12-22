@@ -5,6 +5,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500&family=IBM+Plex+Sans:wght@400;600&display=swap">
 <link rel="stylesheet" href="/static/document.css">
+<script src="/static/feedback.js" defer></script>
 <script src="/static/document.js" defer></script>
 {# the shelf, with this book open and waiting, is rendered in the background so going back is instant (as opening is) #}
 {# a topic is rendered on hover, so the page turns over onto a finished page #}
@@ -23,14 +24,24 @@
     Voltar à estante
   </a>
   <nav class="crumbs" aria-label="Onde você está">
-    <a href="/">Estante</a>
+    <a href="/?closing={{ doc.id }}">Estante</a>
     {% if doc.category %}<span aria-hidden="true">/</span> <span>{{ doc.category }}</span>{% endif %}
     <span aria-hidden="true">/</span> <span>{{ doc.subject }}</span>
   </nav>
   </div>
-  <h1>{{ doc.title }}</h1>
+  <div class="title-line">
+    <h1>{{ doc.title }}</h1>
+    <button type="button" class="retitle__open">Renomear aula</button>
+  </div>
+  <form class="retitle retitle--doc" method="post" action="/documents/{{ doc.id }}/title" hidden>
+    <input class="retitle__input" name="title" value="{{ doc.title }}" required maxlength="200" autocomplete="off" aria-label="Novo título da aula">
+    <span class="retitle__actions"><button class="btn">Salvar</button>
+    <button type="button" class="btn btn--quiet retitle__cancel">Cancelar</button></span>
+  </form>
   <p class="lead">{{ doc.overview }}</p>
-  <a class="btn btn--quiet" href="{{ pdf }}" target="_blank" rel="noopener">Abrir o PDF da aula</a>
+  <div class="title-page__actions">
+    <a class="btn btn--quiet" href="{{ pdf }}" target="_blank" rel="noopener">Abrir o PDF da aula</a>
+  </div>
 </header>
 
 <div class="reader">
@@ -66,4 +77,11 @@
     {% endfor %}
   </div>
 </div>
+
+<dialog class="modal" id="rename-error" aria-labelledby="rename-error-title">
+  <h2 id="rename-error-title">Não foi possível renomear</h2>
+  <p class="modal__body"></p>
+  <p class="modal__hint">O nome antigo continua valendo. O que você digitou continua no campo.</p>
+  <form method="dialog"><button class="btn" autofocus>Entendi</button></form>
+</dialog>
 {% endblock %}

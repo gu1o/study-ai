@@ -67,3 +67,68 @@
   const start = links.findIndex((a) => a.hash === location.hash);
   start >= 0 ? mark(start) : update();
 })();
+
+// Renaming the class: the title and its link step aside for a field in the title's type, with Salvar and Cancelar
+(() => {
+  const form = document.querySelector(".retitle--doc");
+  if (!form) return;
+  const line = document.querySelector(".title-line");
+  const [title, opener] = [line.querySelector("h1"), line.querySelector(".retitle__open")];
+  const input = form.elements.title;
+  const error = document.querySelector("#rename-error");
+  const { leave, serverText, showError } = window.feedback;
+  let busy = false;
+
+  const enter = (node) => {
+    node.hidden = false;
+    node.classList.add("is-entering");
+    node.addEventListener("animationend", () => node.classList.remove("is-entering"), { once: true });
+  };
+  const swap = (out, into, then) => {
+    busy = true;
+    leave(out, () => {
+      out.hidden = true;
+      enter(into);
+      busy = false;
+      then?.();
+    });
+  };
+  const close = () => {
+    if (busy) return;
+    swap(form, line, () => opener.focus());
+  };
+
+  opener.addEventListener("click", () => {
+    if (busy) return;
+    input.value = title.textContent;
+    swap(line, form, () => input.select());
+  });
+  form.querySelector(".retitle__cancel").addEventListener("click", close);
+  form.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); close(); } });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (busy) return;
+    const name = input.value.trim();
+    if (name === title.textContent) return close();
+    const buttons = form.querySelectorAll("button");
+    buttons.forEach((b) => (b.disabled = true));
+    let res, body = "";
+    try {
+      res = await fetch(form.action, { method: "POST", body: new FormData(form) });
+      body = await res.text();
+    } catch { /* res stays undefined: offline */ }
+    buttons.forEach((b) => (b.disabled = false));
+    if (!res?.ok) {
+      error.addEventListener("close", () => input.focus(), { once: true }); // the disabled Save lost it
+      return showError(error, "Não foi possível renomear", res
+        ? serverText(body) || `O servidor recusou o nome (erro ${res.status}).`
+        : "O servidor não respondeu. Ele está rodando?");
+    }
+    // the title, the cover and the tab all take the new name
+    title.textContent = name;
+    document.querySelector(".cover__title").textContent = name;
+    document.title = document.title.replace(/^.*?( · study-ai)$/, `${name}$1`);
+    close();
+  });
+})();

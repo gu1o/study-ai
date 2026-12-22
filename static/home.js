@@ -113,7 +113,7 @@
       shelf.scrollIntoView({ block: "center", behavior: smooth ? "smooth" : "auto" });
     }
     // a failed lesson's book drops back off the shelf, and a shelf or bookcase made just for it goes with it
-    return { li, book, cleanup: () => leave(li, () => {
+    return { li, book, shelf, bookcase, cleanup: () => leave(li, () => {
       li.remove();
       if (shelf.classList.contains("is-new") && !shelf.querySelector("li")) leave(shelf);
       if (bookcase.classList.contains("is-new") && !bookcase.querySelector(".shelf li")) leave(bookcase);
@@ -134,7 +134,7 @@
     const category = form.category.value.trim();
     const subject = form.subject.value.trim();
     const title = form.title.value.trim() || file.name.replace(/\.pdf$/i, "");
-    const { book, cleanup } = shelveBook(category, subject, title);
+    const { book, shelf, bookcase, cleanup } = shelveBook(category, subject, title);
     bar.hidden = false;
     setProgress(book, 0);
     let timer;
@@ -193,6 +193,7 @@
           book.replaceWith(done);
           leave(bar, () => (bar.hidden = true));
           note.textContent = noteText;
+          refreshHeads(bookcase, shelf);
         }, 400);
         form.reset();
         form.querySelector(".drop__name").textContent = "PDF de até 20 MB";
@@ -211,6 +212,158 @@
     xhr.send(new FormData(form));
   });
 
+  // ── Renaming a category ───────────────────────────────────
+  // The heading, its count and "Renomear" leave, and the form rises in their place; Save and Cancel play it back.
+  const renameError = document.querySelector("#rename-error");
+  const swap = (out, into, then) => {
+    let left = out.length;
+    out.forEach((n) => leave(n, () => {
+      n.hidden = true;
+      if (--left) return;
+      into.forEach((m) => {
+        m.hidden = false;
+        m.classList.add("is-entering");
+        m.addEventListener("animationend", () => m.classList.remove("is-entering"), { once: true });
+      });
+      then?.();
+    }));
+  };
+  // the upload form's picks and suggestions carry category names too
+  const renamePicks = (old, name) => {
+    form.querySelectorAll("#category ~ .picks .pick").forEach((p) => { if (p.textContent === old) p.textContent = name; });
+    form.querySelectorAll("#categories option").forEach((o) => { if (o.value === old) o.value = name; });
+    form.querySelectorAll(".pick[data-categories]").forEach((p) => {
+      p.dataset.categories = JSON.stringify(JSON.parse(p.dataset.categories).map((c) => (c === old ? name : c)));
+    });
+    syncs.forEach((s) => s());
+  };
+
+  // After a change that moves shelves (a merge, a subject given a category) the shelf is rebuilt from the
+  // server's page: the moved shelf (or its new bookcase) rises in where it now stands.
+  const replaceLibrary = (body, subject, category) => {
+    const fresh = new DOMParser().parseFromString(body, "text/html").querySelector(".library");
+    if (!fresh) return location.reload();
+    const caseOf = () => [...library.querySelectorAll(".bookcase")].find((b) => b.dataset.category === category);
+    const shelfOf = (bookcase) => subject && [...(bookcase?.querySelectorAll(".shelf") || [])].find((s) => s.dataset.subject === subject);
+    const before = caseOf();
+    const hadShelf = Boolean(shelfOf(before));
+    const known = new Set([...(before?.querySelectorAll("a.book") || [])].map((b) => b.getAttribute("href")));
+    library.replaceChildren(...fresh.childNodes);
+    library.querySelectorAll(".retitle").forEach(bindRetitle);
+    const bookcase = caseOf();
+    const shelf = shelfOf(bookcase);
+    // the books that were not in this bookcase before drop onto their board, one after another
+    [...(bookcase?.querySelectorAll("a.book") || [])]
+      .filter((b) => !known.has(b.getAttribute("href")))
+      .forEach((b, i) => { b.classList.add("is-arriving"); b.style.setProperty("--i", i); });
+    // a shelf or bookcase made for them rises in first; an existing shelf only receives the books
+    const moved = !before ? bookcase : (subject && !hadShelf ? shelf : null);
+    const target = moved || shelf || bookcase;
+    if (!target) return;
+    moved?.classList.add("is-new");
+    const r = target.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > innerHeight) target.scrollIntoView({ block: "center", behavior: calm() ? "auto" : "smooth" });
+  };
+
+  // After an upload: the shelf and bookcase it landed on take their headings from the server's page, so a new
+  // shelf gains its count and "Definir categoria", and every count is right. The new parts rise in.
+  async function refreshHeads(bookcase, shelf) {
+    let page;
+    try {
+      page = new DOMParser().parseFromString(await (await fetch("/", { cache: "no-store" })).text(), "text/html");
+    } catch { return; } // offline: the headings simply stay as they were until the next visit
+    const freshCase = [...page.querySelectorAll(".bookcase")].find((b) => norm(b.dataset.category) === norm(bookcase.dataset.category));
+    const freshShelf = [...(freshCase?.querySelectorAll(".shelf") || [])].find((s) => norm(s.dataset.subject) === norm(shelf.dataset.subject));
+    const swap = (old, fresh, parent) => {
+      if (!fresh) return;
+      const node = document.importNode(fresh, true);
+      if (old) old.replaceWith(node); else parent.prepend(node);
+      // what the page did not show before rises in; the rest is replaced in place, unchanged to the eye
+      node.querySelectorAll(":scope > .count, :scope > .shelf__meta, :scope > .retitle__open").forEach((n) => {
+        if (!old?.querySelector(`.${n.className.split(" ")[0]}`)) {
+          n.classList.add("is-entering");
+          n.addEventListener("animationend", () => n.classList.remove("is-entering"), { once: true });
+        }
+      });
+      node.querySelectorAll(".retitle").forEach(bindRetitle);
+      if (freshCase.dataset.category !== undefined) bookcase.dataset.category = freshCase.dataset.category;
+    };
+    swap(bookcase.querySelector(":scope > .bookcase__head"), freshCase?.querySelector(":scope > .bookcase__head"), bookcase);
+    swap(shelf.querySelector(":scope > .shelf__head"), freshShelf?.querySelector(":scope > .shelf__head"), shelf);
+    if (freshShelf) shelf.dataset.subject = freshShelf.dataset.subject;
+  }
+
+  // One pattern for both: "Renomear" on a category, "Definir categoria" on an uncategorized subject.
+  function bindRetitle(rf) {
+    const head = rf.parentElement;
+    const opener = head.querySelector(".retitle__open");
+    const meta = head.querySelector(".shelf__meta"); // a shelf groups its count and action in one line
+    const shown = [head.querySelector("h2, h3"), ...(meta ? [meta] : [head.querySelector(".count"), opener])];
+    const assign = rf.classList.contains("retitle--assign");
+    const input = assign ? rf.elements.category : rf.elements.new;
+    let busy = false;
+    const close = (then) => {
+      if (rf.hidden || busy) return;
+      busy = true;
+      swap([rf], shown, () => { busy = false; then ? then() : opener.focus(); });
+    };
+
+    opener.addEventListener("click", () => {
+      if (!rf.hidden || busy) return;
+      busy = true;
+      input.value = assign ? "" : rf.elements.old.value;
+      swap(shown, [rf], () => { busy = false; input.focus(); input.select(); });
+    });
+    rf.querySelector(".retitle__cancel").addEventListener("click", () => close());
+    rf.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); close(); } });
+    rf.querySelector(".picks")?.addEventListener("click", (e) => {
+      const pick = e.target.closest(".pick");
+      if (pick) { input.value = pick.textContent; input.focus(); }
+    });
+
+    rf.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (busy) return;
+      const name = input.value.trim();
+      const old = assign ? "" : rf.elements.old.value;
+      if (!assign && name === old) return close();
+      const buttons = rf.querySelectorAll("button");
+      buttons.forEach((b) => (b.disabled = true));
+      let res, body = "";
+      try {
+        res = await fetch(rf.action, { method: "POST", body: new FormData(rf) });
+        body = await res.text();
+      } catch { /* res stays undefined: offline */ }
+      buttons.forEach((b) => (b.disabled = false));
+      if (!res?.ok) {
+        renameError.addEventListener("close", () => input.focus(), { once: true }); // the disabled Save lost it
+        return window.feedback.showError(renameError, assign ? "Não foi possível mudar a categoria" : "Não foi possível renomear", res
+          ? serverText(body) || `O servidor recusou o nome (erro ${res.status}).`
+          : "O servidor não respondeu. Ele está rodando?");
+      }
+
+      const subject = assign ? rf.elements.subject.value : null;
+      const merged = [...library.querySelectorAll(".bookcase")].some((b) => b.dataset.category === name);
+      if (assign) {
+        form.querySelectorAll(".pick[data-categories]").forEach((p) => {
+          if (p.textContent === subject) p.dataset.categories = JSON.stringify([name]);
+        });
+        // the shelf leaves the uncategorized bookcase (the whole bookcase, when it was its last shelf)
+        const shelf = rf.closest(".shelf"), bookcase = shelf.closest(".bookcase");
+        const going = bookcase.querySelectorAll(".shelf").length === 1 ? bookcase : shelf;
+        return close(() => leave(going, () => replaceLibrary(body, subject, name)));
+      }
+      renamePicks(old, name);
+      // another bookcase already had that name, so the server merged the two
+      if (merged) return close(() => leave(rf.closest(".bookcase"), () => replaceLibrary(body, null, name)));
+      shown[0].textContent = name;
+      rf.closest(".bookcase").dataset.category = name;
+      rf.elements.old.value = name;
+      close();
+    });
+  }
+  library.querySelectorAll(".retitle").forEach(bindRetitle);
+
   // ── Opening a book ────────────────────────────────────────
   // A 3D copy of the clicked book leaves the shelf, turns its cover to the reader, opens,
   // and its first page fills the screen just before the summary page loads.
@@ -225,7 +378,6 @@
       flight.remove();
       document.querySelectorAll(".is-lifted").forEach((b) => b.classList.remove("is-lifted"));
     };
-    flight.onclick = () => anims.forEach((a) => a.finish()); // a click skips it
     anims.forEach((a) => a.reverse());
     // prerendered by the summary page: hold the open book still until the reader actually arrives
     if (document.prerendering) {
@@ -277,9 +429,7 @@
     fb.append(el("div", "fb__back"), el("div", "fb__edge"), el("div", "fb__top"), el("div", "fb__bottom"), page, cover, spine);
     flight.append(shade, veil, fb);
 
-    let gone = false;
-    const go = () => { if (!gone) { gone = true; location.assign(href); } };
-    flight.onclick = go; // a click skips the animation
+    const go = () => location.assign(href);
 
     book.classList.add("is-lifted");
     document.body.append(flight);
@@ -328,13 +478,20 @@
     else fade.finished.then(go);
   };
 
-  library.addEventListener("click", (e) => {
+  // Every way of opening a book plays the animation in this tab: Ctrl/Cmd/Shift + click and the middle button
+  // (auxclick) would otherwise open a new tab with no shelf to fly from. Alt + click (download) is left alone.
+  const open = (e) => {
     const book = e.target.closest("a.book");
-    if (!book || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    if (calm() || !book.animate || document.querySelector(".flight")) return;
+    if (!book || e.button > 1 || e.altKey) return;
+    if (calm() || !book.animate) {
+      if (e.button === 1 || e.ctrlKey || e.metaKey || e.shiftKey) { e.preventDefault(); location.assign(book.href); }
+      return;
+    }
     e.preventDefault();
-    flyBook(book);
-  });
+    if (!document.querySelector(".flight")) flyBook(book);
+  };
+  library.addEventListener("click", open);
+  library.addEventListener("auxclick", open);
 
   // Back from a summary (its button links to /?closing=<id>, which that page prerenders, the way the shelf prerenders
   // the summary): the book is built open, held still until the page is shown, then closes back into its slot.

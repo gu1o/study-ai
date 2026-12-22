@@ -46,6 +46,7 @@ def fake_generate(pdf, topic, n_mc, n_open, difficulty, avoid):
     )
 
 
+_gen_real = llm.generate_questions
 llm.generate_questions = fake_generate
 llm.grade_answer = lambda q, answer: llm.Grade(score=6, feedback="ok", missing=["r1"])
 
@@ -79,3 +80,22 @@ assert c.get("/topics/999").status_code == 404
 assert '3 respostas, média <span class="num">5,3</span> de 10' in c.get("/documents/1").text
 
 print("ok")
+
+# a kind asked zero times is never stored, even when the model writes some anyway
+_ask_real = llm._ask
+llm._ask = lambda prompt, schema, pdf=None: fake_generate(None, None, 0, 0, None, [])
+qs = _gen_real("pdf", llm.Topic(title="T", summary="s", key_points=[], pages=[1]), 0, 1, "medium", [])
+assert qs.multiple_choice == [] and len(qs.open_ended) == 1
+llm._ask = _ask_real
+assert c.post("/topics/1/questions", data={"n_multiple_choice": 0, "n_open_ended": 0}).status_code == 400
+
+# renaming a book and a category
+assert c.post("/documents/1/title", data={"title": "  "}).status_code == 400
+assert "Aula renomeada" in c.post("/documents/1/title", data={"title": " Aula renomeada "}).text
+home = c.post("/categories/rename", data={"old": "Faculdade", "new": "Mestrado"}).text
+assert "<h2>Mestrado</h2>" in home and "<h2>Faculdade</h2>" not in home, home
+
+# an uncategorized subject moves into a category
+assert c.post("/subjects/category", data={"subject": "Eng", "category": " "}).status_code == 400
+home = c.post("/subjects/category", data={"subject": "Eng", "category": "Mestrado"}).text
+assert "Sem categoria" not in home and home.count('data-subject="Eng"') == 1, home

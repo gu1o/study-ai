@@ -24,12 +24,22 @@
 {% endmacro %}
 
 {# A bookcase: one category; each subject a shelf, each lesson a book #}
-{% macro bookcase(name, docs, labelled, category="") %}
+{% macro bookcase(name, docs, labelled, category="", categories=[]) %}
 <section class="bookcase" data-category="{{ category }}">
   {% if labelled %}
   <header class="bookcase__head">
     <h2>{{ name }}</h2>
     <span class="count">{{ docs | length }} {{ "aula" if docs | length == 1 else "aulas" }}</span>
+    {% if category %}
+    {# home.js swaps the heading for this form, in place #}
+    <button type="button" class="retitle__open">Renomear</button>
+    <form class="retitle" method="post" action="/categories/rename" hidden>
+      <input type="hidden" name="old" value="{{ category }}">
+      <input class="retitle__input" name="new" value="{{ category }}" required maxlength="100" autocomplete="off" aria-label="Novo nome da categoria">
+      <button class="btn">Salvar</button>
+      <button type="button" class="btn btn--quiet retitle__cancel">Cancelar</button>
+    </form>
+    {% endif %}
   </header>
   {% endif %}
   <div class="bookcase__shelves">
@@ -37,7 +47,21 @@
     <section class="shelf" data-subject="{{ subject }}">
       <header class="shelf__head">
         {% if labelled %}<h3>{{ subject }}</h3>{% else %}<h2>{{ subject }}</h2>{% endif %}
-        <span class="count">{{ shelf_docs | length }} {{ "aula" if shelf_docs | length == 1 else "aulas" }}</span>
+        <span class="shelf__meta"><span class="count">{{ shelf_docs | length }} {{ "aula" if shelf_docs | length == 1 else "aulas" }}</span>
+        {% if not category %}<button type="button" class="retitle__open">Definir categoria</button>{% endif %}</span>
+        {% if not category %}
+        <form class="retitle retitle--assign" method="post" action="/subjects/category" hidden>
+          <input type="hidden" name="subject" value="{{ subject }}">
+          <input class="retitle__input" name="category" required maxlength="100" list="categories" autocomplete="off" placeholder="Categoria para {{ subject }}" aria-label="Categoria para {{ subject }}">
+          <button class="btn">Salvar</button>
+          <button type="button" class="btn btn--quiet retitle__cancel">Cancelar</button>
+          {% if categories %}
+          <div class="picks" role="group" aria-label="Categorias que você já tem">
+            {% for c in categories %}<button type="button" class="pick">{{ c }}</button>{% endfor %}
+          </div>
+          {% endif %}
+        </form>
+        {% endif %}
       </header>
       <ul class="shelf__books">
         {% for d in shelf_docs %}
@@ -104,7 +128,7 @@
       {{ bookcase(category, docs, true, category) }}
     {% endfor %}
     {% if uncategorized %}
-      {{ bookcase("Sem categoria", uncategorized, categories | length > 0) }}
+      {{ bookcase("Sem categoria", uncategorized, categories | length > 0, "", categories) }}
     {% endif %}
     {% if not documents %}
     <section class="shelf shelf--empty">
@@ -119,6 +143,12 @@
   <h2 id="upload-error-title">Não foi possível criar a aula</h2>
   <p class="modal__body"></p>
   <p class="modal__hint">Nada foi salvo. Seu arquivo continua selecionado para tentar de novo.</p>
+  <form method="dialog"><button class="btn" autofocus>Entendi</button></form>
+</dialog>
+<dialog class="modal" id="rename-error" aria-labelledby="rename-error-title">
+  <h2 id="rename-error-title">Não foi possível renomear</h2>
+  <p class="modal__body"></p>
+  <p class="modal__hint">O nome antigo continua valendo. O que você digitou continua no campo.</p>
   <form method="dialog"><button class="btn" autofocus>Entendi</button></form>
 </dialog>
 <div class="toasts" role="status" aria-live="polite"></div>

@@ -13,6 +13,6 @@
   --color-rule: #cfd5e2;
   --color-accent: #0172ad; --color-accent-2: #015887; --color-accent-ink: #fff; --color-focus: #0172ad;
   --font-display: "EB Garamond", ui-serif, Georgia, serif; --font-body: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif; --display-weight: 500; --font-outlier: var(--font-body);
-  --radius-card: 6px; --radius-input: 4px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: none;
+  --radius-card: 6px; --radius-input: 4px; --radius-spine: 3px; --radius-hinge: 2px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: none;
   --tracking-display: -0.02em;
 }

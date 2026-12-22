@@ -97,6 +97,23 @@ def get_document(doc_id: int) -> dict | None:
     return dict(row) if row else None
 
 
+def rename_document(doc_id: int, title: str) -> None:
+    with _conn() as c:
+        c.execute("UPDATE documents SET title = ? WHERE id = ?", (title, doc_id))
+
+
+def rename_category(old: str, new: str) -> None:
+    """Renaming onto an existing category merges the two bookcases."""
+    with _conn() as c:
+        c.execute("UPDATE documents SET category = ? WHERE category = ?", (new, old))
+
+
+def categorize_subject(subject: str, category: str) -> None:
+    """Moves a subject's uncategorized lessons into a category (new or existing)."""
+    with _conn() as c:
+        c.execute("UPDATE documents SET category = ? WHERE subject = ? AND category = ''", (category, subject))
+
+
 def list_topics(doc_id: int) -> list[dict]:
     with _conn() as c:
         rows = c.execute(

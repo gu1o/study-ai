@@ -22,6 +22,7 @@ docker exec study-ai-dev python test_app.py
 ```
 
 Port 8000 on the host is taken by another project; the app runs on http://localhost:8010.
+With `--reload` (or `DEV_RELOAD=1`) pages also reload themselves when a template or static file changes (`/__reload` in `app.py`); tools that hot-swap markup, like Impeccable live, rely on it to show rendered Jinja instead of raw template source.
 
 ## Project rules
 

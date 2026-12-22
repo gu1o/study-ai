@@ -11,14 +11,7 @@
     /* same-origin navigations cross-fade instead of flashing a blank page (the book opening ends on one) */
     @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
   </style>
-  {% block styles %}
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.0.6/css/pico.min.css">
-  <style>
-    .ok { color: var(--pico-ins-color); }
-    .bad { color: var(--pico-del-color); }
-    .muted { color: var(--pico-muted-color); font-size: .9em; }
-  </style>
-  {% endblock %}
+  {% block styles %}{% endblock %}
   <script>
     // summary -> topic turns the page forward, topic -> summary turns it back (the leaf itself is CSS in document.css).
     // Registered in <head> so it is in place before the first frame of the new page.
@@ -30,6 +23,34 @@
       else if (was.startsWith("/topics/") && now.startsWith("/documents/")) e.viewTransition.types.add("page-back");
     });
   </script>
+  <script>
+    // The way back (button and crumbs) always stays in this tab, so its animation plays:
+    // Ctrl/Cmd/Shift + click and the middle button would open a new tab with nothing to animate from.
+    const stayInTab = (e) => {
+      const a = e.target.closest("a.back, .crumbs a");
+      if (!a || e.button > 1 || e.altKey || !(e.button === 1 || e.ctrlKey || e.metaKey || e.shiftKey)) return;
+      e.preventDefault();
+      location.assign(a.href);
+    };
+    addEventListener("click", stayInTab);
+    addEventListener("auxclick", stayInTab);
+  </script>
+  {% if dev_reload %}
+  <script>
+    // dev only (app.py DEV_RELOAD): reload when a template or static file changes, so the page always
+    // shows the server's rendering of the current source
+    (() => {
+      let first;
+      setInterval(async () => {
+        try {
+          const stamp = await (await fetch("/__reload", { cache: "no-store" })).text();
+          if (first === undefined) first = stamp;
+          else if (stamp !== first) location.reload();
+        } catch { /* the server is restarting: the next poll sees its new stamp */ }
+      }, 700);
+    })();
+  </script>
+  {% endif %}
   <script src="https://unpkg.com/htmx.org@2.0.4"></script>
   <script>
     // htmx ignores network failures silently; say so instead of a dead button

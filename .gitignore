@@ -19,3 +19,7 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+
+# Impeccable live: session snapshots and machine-specific paths
+.impeccable/live/sessions/
+.impeccable/live/roots.json

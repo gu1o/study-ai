@@ -1,10 +1,12 @@
 """Web app: upload class PDFs, browse topics, practice with generated questions."""
 
 import os
+import sys
+import time
 from pathlib import Path
 
 from fastapi import FastAPI, Form, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from google.genai import errors as genai_errors
@@ -19,9 +21,26 @@ MAX_ANSWER_CHARS = 5000
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 db.init()
 
+ROOT = Path(__file__).parent
+# Dev only: pages reload themselves when a template or static file changes. Templates are rendered
+# server-side, so tools that hot-swap markup (Impeccable live) must see the rendered page, never the raw
+# Jinja source. On with `uvicorn --reload` (the dev command) or DEV_RELOAD=1; production runs neither.
+DEV_RELOAD = os.environ.get("DEV_RELOAD") == "1" or "--reload" in sys.argv
+STARTED = str(time.time())
+
 app = FastAPI()
-templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
-app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
+templates = Jinja2Templates(directory=ROOT / "templates")
+templates.env.globals["dev_reload"] = DEV_RELOAD
+app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
+
+if DEV_RELOAD:
+
+    @app.get("/__reload", include_in_schema=False)
+    def reload_stamp():
+        """Changes whenever a template or static file changes, or the server restarts."""
+        # ponytail: polled scan of ~30 files; a file watcher if these folders ever get large
+        newest = max(f.stat().st_mtime_ns for d in ("templates", "static") for f in (ROOT / d).rglob("*") if f.is_file())
+        return PlainTextResponse(f"{STARTED}-{newest}", headers={"Cache-Control": "no-store"})
 
 
 def pdf_path(doc_id: int) -> Path:
@@ -77,6 +96,31 @@ def show_document(request: Request, doc_id: int):
     return render(request, "document.html", doc=doc, topics=db.list_topics(doc_id), stats=db.topic_stats(doc_id))
 
 
+@app.post("/documents/{doc_id}/title")
+def rename_document(doc_id: int, title: str = Form(max_length=200)):
+    found(db.get_document(doc_id))
+    if not title.strip():
+        raise HTTPException(400, "O título não pode ficar vazio.")
+    db.rename_document(doc_id, title.strip())
+    return RedirectResponse(f"/documents/{doc_id}", status_code=303)
+
+
+@app.post("/categories/rename")
+def rename_category(old: str = Form(max_length=100), new: str = Form(max_length=100)):
+    if not old.strip() or not new.strip():
+        raise HTTPException(400, "A categoria não pode ficar vazia.")
+    db.rename_category(old, new.strip())
+    return RedirectResponse("/", status_code=303)
+
+
+@app.post("/subjects/category")
+def categorize_subject(subject: str = Form(max_length=100), category: str = Form(max_length=100)):
+    if not category.strip():
+        raise HTTPException(400, "Escolha ou digite uma categoria.")
+    db.categorize_subject(subject, category.strip())
+    return RedirectResponse("/", status_code=303)
+
+
 @app.get("/documents/{doc_id}/pdf")
 def document_pdf(doc_id: int):
     path = pdf_path(doc_id)
@@ -104,6 +148,8 @@ def generate_questions(
     n_multiple_choice: int = Form(5, ge=0, le=10),
     n_open_ended: int = Form(2, ge=0, le=5),
 ):
+    if n_multiple_choice + n_open_ended == 0:
+        raise HTTPException(400, "Peça pelo menos uma questão.")
     topic = found(db.get_topic(topic_id))
     existing = [q["statement"] for q in db.list_questions(topic_id)]
     question_set = llm.generate_questions(

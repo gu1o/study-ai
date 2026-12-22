@@ -1,0 +1,436 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-22T17:38:28.179241+00:00",
+  "title": "Design System: study-ai",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#fff",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(26% 0.000 90)",
+          "oklch(38% 0.000 90)",
+          "oklch(49% 0.000 90)",
+          "oklch(61% 0.000 90)",
+          "oklch(72% 0.000 90)",
+          "oklch(84% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "paper-tint": {
+        "role": "neutral",
+        "displayName": "Paper Tint",
+        "canonical": "#fbfcfc",
+        "tonalRamp": [
+          "oklch(15% 0.001 197)",
+          "oklch(26% 0.001 197)",
+          "oklch(38% 0.001 197)",
+          "oklch(49% 0.001 197)",
+          "oklch(61% 0.001 197)",
+          "oklch(72% 0.001 197)",
+          "oklch(84% 0.001 197)",
+          "oklch(95% 0.001 197)"
+        ]
+      },
+      "paper-shade": {
+        "role": "neutral",
+        "displayName": "Paper Shade",
+        "canonical": "#e7eaf0",
+        "tonalRamp": [
+          "oklch(15% 0.005 265)",
+          "oklch(26% 0.006 265)",
+          "oklch(38% 0.007 265)",
+          "oklch(49% 0.008 265)",
+          "oklch(61% 0.008 265)",
+          "oklch(72% 0.007 265)",
+          "oklch(84% 0.006 265)",
+          "oklch(95% 0.005 265)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#2d3138",
+        "tonalRamp": [
+          "oklch(15% 0.008 262)",
+          "oklch(26% 0.009 262)",
+          "oklch(38% 0.011 262)",
+          "oklch(49% 0.013 262)",
+          "oklch(61% 0.013 262)",
+          "oklch(72% 0.011 262)",
+          "oklch(84% 0.009 262)",
+          "oklch(95% 0.008 262)"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Ink Soft",
+        "canonical": "#373c44",
+        "tonalRamp": [
+          "oklch(15% 0.009 260)",
+          "oklch(26% 0.011 260)",
+          "oklch(38% 0.013 260)",
+          "oklch(49% 0.014 260)",
+          "oklch(61% 0.014 260)",
+          "oklch(72% 0.013 260)",
+          "oklch(84% 0.011 260)",
+          "oklch(95% 0.009 260)"
+        ]
+      },
+      "muted-slate": {
+        "role": "neutral",
+        "displayName": "Muted Slate",
+        "canonical": "#646b79",
+        "tonalRamp": [
+          "oklch(15% 0.013 264)",
+          "oklch(26% 0.016 264)",
+          "oklch(38% 0.019 264)",
+          "oklch(49% 0.022 264)",
+          "oklch(61% 0.022 264)",
+          "oklch(72% 0.019 264)",
+          "oklch(84% 0.016 264)",
+          "oklch(95% 0.013 264)"
+        ]
+      },
+      "shelf-slate": {
+        "role": "secondary",
+        "displayName": "Shelf Slate",
+        "canonical": "#5d6b89",
+        "tonalRamp": [
+          "oklch(15% 0.028 265)",
+          "oklch(26% 0.035 265)",
+          "oklch(38% 0.041 265)",
+          "oklch(49% 0.047 265)",
+          "oklch(61% 0.047 265)",
+          "oklch(72% 0.041 265)",
+          "oklch(84% 0.035 265)",
+          "oklch(95% 0.028 265)"
+        ]
+      },
+      "board-slate": {
+        "role": "secondary",
+        "displayName": "Board Slate",
+        "canonical": "#48536b",
+        "tonalRamp": [
+          "oklch(15% 0.024 266)",
+          "oklch(26% 0.029 266)",
+          "oklch(38% 0.034 266)",
+          "oklch(49% 0.039 266)",
+          "oklch(61% 0.039 266)",
+          "oklch(72% 0.034 266)",
+          "oklch(84% 0.029 266)",
+          "oklch(95% 0.024 266)"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#cfd5e2",
+        "tonalRamp": [
+          "oklch(15% 0.011 266)",
+          "oklch(26% 0.013 266)",
+          "oklch(38% 0.015 266)",
+          "oklch(49% 0.018 266)",
+          "oklch(61% 0.018 266)",
+          "oklch(72% 0.015 266)",
+          "oklch(84% 0.013 266)",
+          "oklch(95% 0.011 266)"
+        ]
+      },
+      "library-blue": {
+        "role": "primary",
+        "displayName": "Library Blue",
+        "canonical": "#0172ad",
+        "tonalRamp": [
+          "oklch(15% 0.071 242)",
+          "oklch(26% 0.086 242)",
+          "oklch(38% 0.102 242)",
+          "oklch(49% 0.118 242)",
+          "oklch(61% 0.118 242)",
+          "oklch(72% 0.102 242)",
+          "oklch(84% 0.086 242)",
+          "oklch(95% 0.071 242)"
+        ]
+      },
+      "library-blue-deep": {
+        "role": "primary",
+        "displayName": "Library Blue Deep",
+        "canonical": "#015887",
+        "tonalRamp": [
+          "oklch(15% 0.059 242)",
+          "oklch(26% 0.072 242)",
+          "oklch(38% 0.085 242)",
+          "oklch(49% 0.098 242)",
+          "oklch(61% 0.098 242)",
+          "oklch(72% 0.085 242)",
+          "oklch(84% 0.072 242)",
+          "oklch(95% 0.059 242)"
+        ]
+      },
+      "on-blue": {
+        "role": "neutral",
+        "displayName": "On Blue",
+        "canonical": "#fff",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(26% 0.000 90)",
+          "oklch(38% 0.000 90)",
+          "oklch(49% 0.000 90)",
+          "oklch(61% 0.000 90)",
+          "oklch(72% 0.000 90)",
+          "oklch(84% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "wrong-red": {
+        "role": "status",
+        "displayName": "Wrong Red",
+        "canonical": "#883935",
+        "tonalRamp": [
+          "oklch(15% 0.062 25)",
+          "oklch(26% 0.075 25)",
+          "oklch(38% 0.089 25)",
+          "oklch(49% 0.103 25)",
+          "oklch(61% 0.103 25)",
+          "oklch(72% 0.089 25)",
+          "oklch(84% 0.075 25)",
+          "oklch(95% 0.062 25)"
+        ]
+      },
+      "right-green": {
+        "role": "status",
+        "displayName": "Right Green",
+        "canonical": "#1d6a54",
+        "tonalRamp": [
+          "oklch(15% 0.046 170)",
+          "oklch(26% 0.057 170)",
+          "oklch(38% 0.067 170)",
+          "oklch(49% 0.077 170)",
+          "oklch(61% 0.077 170)",
+          "oklch(72% 0.067 170)",
+          "oklch(84% 0.057 170)",
+          "oklch(95% 0.046 170)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Title page of a class or topic."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Bookcase names, section heads, chapter and question numerals."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Shelf names, desk and dialog titles."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "Overviews, chapter summaries, question statements."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text and controls."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shelf-drop",
+        "value": "0 10px 14px -12px color-mix(in oklab, var(--color-ink) 45%, transparent)",
+        "purpose": "Under a shelf board."
+      },
+      {
+        "name": "toast-float",
+        "value": "0 12px 24px -16px color-mix(in oklab, var(--color-ink) 50%, transparent)",
+        "purpose": "Success toast."
+      },
+      {
+        "name": "spine-shading",
+        "value": "linear-gradient(to right, color-mix(in oklab, var(--color-ink) 20%, transparent), transparent 30% 62%, color-mix(in oklab, var(--color-ink) 24%, transparent))",
+        "purpose": "Roundness of a book spine (background-image)."
+      },
+      {
+        "name": "hinge-shading",
+        "value": "linear-gradient(to right, color-mix(in oklab, var(--color-ink) 24%, transparent), color-mix(in oklab, var(--color-ink) 8%, transparent) 4%, transparent 12%)",
+        "purpose": "Where a cover folds into the spine (background-image)."
+      },
+      {
+        "name": "cover-lift",
+        "value": "0 18px 30px -22px color-mix(in oklab, var(--color-ink) 60%, transparent)",
+        "purpose": "Cover on the title page."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Entrances."
+      },
+      {
+        "name": "ease-in",
+        "value": "cubic-bezier(0.7, 0, 0.84, 0)",
+        "purpose": "Exits."
+      },
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(0.65, 0, 0.35, 1)",
+        "purpose": "The book's flight and page turns."
+      },
+      {
+        "name": "dur-micro",
+        "value": "120ms",
+        "purpose": "Press feedback."
+      },
+      {
+        "name": "dur-short",
+        "value": "220ms",
+        "purpose": "Hover, exits."
+      },
+      {
+        "name": "dur-long",
+        "value": "420ms",
+        "purpose": "Entrances, dialogs, toasts."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "narrow",
+        "value": "40rem"
+      },
+      {
+        "name": "stack",
+        "value": "60rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one solid action of a desk or form.",
+      "html": "<button class=\"ds-btn\">Enviar e resumir</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 24px;border:1px solid var(--color-accent,#0172ad);border-radius:4px;background:var(--color-accent,#0172ad);color:#fff;font:600 1rem/1 'IBM Plex Sans',system-ui,sans-serif;cursor:pointer;transition:background-color 220ms cubic-bezier(0.16,1,0.3,1),transform 120ms}.ds-btn:hover{background:#015887;border-color:#015887}.ds-btn:active{transform:translateY(1px)}.ds-btn:focus-visible{outline:2px solid #0172ad;outline-offset:2px}"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Secondary actions: back, cancel, open PDF, answer.",
+      "html": "<button class=\"ds-btn-quiet\">Cancelar</button>",
+      "css": ".ds-btn-quiet{display:inline-flex;align-items:center;min-height:44px;padding:0 24px;border:1px solid #0172ad;border-radius:4px;background:#fff;color:#0172ad;font:600 1rem/1 'IBM Plex Sans',system-ui,sans-serif;cursor:pointer;transition:background-color 220ms}.ds-btn-quiet:hover{background:color-mix(in oklab,#0172ad 6%,#fff);color:#015887}.ds-btn-quiet:active{transform:translateY(1px)}.ds-btn-quiet:focus-visible{outline:2px solid #0172ad;outline-offset:2px}"
+    },
+    {
+      "name": "Pick",
+      "kind": "chip",
+      "refersTo": "pick",
+      "description": "Quick choice under a field; selected is solid blue.",
+      "html": "<div class=\"ds-picks\"><button class=\"ds-pick\" aria-pressed=\"true\">Faculdade</button><button class=\"ds-pick\" aria-pressed=\"false\">Concurso</button></div>",
+      "css": ".ds-picks{display:flex;gap:8px}.ds-pick{min-height:32px;padding:0 12px;border:1px solid #cfd5e2;border-radius:999px;background:#fff;color:#373c44;font:400 .875rem 'IBM Plex Sans',system-ui,sans-serif;cursor:pointer}.ds-pick:hover{border-color:#0172ad;color:#0172ad}.ds-pick:active{background:#e7eaf0}.ds-pick:focus-visible{outline:2px solid #0172ad;outline-offset:2px}.ds-pick[aria-pressed=true]{background:#0172ad;border-color:#0172ad;color:#fff}"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Labelled paper field.",
+      "html": "<label class=\"ds-field\"><span>Disciplina</span><input placeholder=\"Ex.: Cálculo numérico\"></label>",
+      "css": ".ds-field{display:grid;gap:8px;font:600 .875rem 'IBM Plex Sans',system-ui,sans-serif;color:#2d3138}.ds-field input{min-height:44px;padding:0 12px;border:1px solid #646b79;border-radius:4px;background:#fff;color:#2d3138;font:400 1rem 'IBM Plex Sans',system-ui,sans-serif;outline:2px solid transparent;outline-offset:-2px}.ds-field input:hover{border-color:#373c44}.ds-field input:focus-visible{outline-color:#0172ad;border-color:#0172ad}"
+    },
+    {
+      "name": "Inline Rename",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "A heading swapped for a field in its own serif; underline turns blue on focus.",
+      "html": "<form class=\"ds-retitle\"><input value=\"Faculdade\" aria-label=\"Novo nome\"><button class=\"ds-r-save\">Salvar</button></form>",
+      "css": ".ds-retitle{display:flex;gap:8px;align-items:center}.ds-retitle input{flex:1;min-height:44px;padding:0 8px;border:0;border-bottom:2px solid #646b79;background:#fbfcfc;color:#2d3138;font:500 2.074rem/1.2 'EB Garamond',Georgia,serif;letter-spacing:-.02em;outline:none}.ds-retitle input:focus-visible{border-bottom-color:#0172ad}.ds-r-save{min-height:44px;padding:0 24px;border:0;border-radius:4px;background:#0172ad;color:#fff;font:600 1rem 'IBM Plex Sans',sans-serif}.ds-r-save:hover{background:#015887}.ds-r-save:focus-visible{outline:2px solid #0172ad;outline-offset:2px}"
+    },
+    {
+      "name": "Book on a Shelf",
+      "kind": "custom",
+      "refersTo": "book-spine",
+      "description": "Signature: a class as a spine standing on its subject's board.",
+      "html": "<div class=\"ds-shelf\"><a class=\"ds-book\" href=\"#\"><span>Limites e derivadas</span></a><a class=\"ds-book ds-book--c1\" href=\"#\"><span>Integrais</span></a></div>",
+      "css": ".ds-shelf{display:flex;align-items:flex-end;gap:8px;height:14.5rem;padding:16px 16px 0;border-bottom:12px solid #48536b;box-shadow:0 10px 14px -12px color-mix(in oklab,#2d3138 45%,transparent)}.ds-book{display:flex;justify-content:center;width:3rem;height:12rem;padding:24px 4px;border-radius:3px 3px 0 0;background:#0172ad;color:#fff;text-decoration:none;background-image:linear-gradient(to right,rgb(45 49 56/20%),transparent 30% 62%,rgb(45 49 56/24%));transition:transform 220ms cubic-bezier(0.16,1,0.3,1)}.ds-book--c1{background:#535f79;height:13rem}.ds-book span{writing-mode:vertical-rl;font:500 1rem/1.15 'EB Garamond',Georgia,serif}.ds-book:hover,.ds-book:focus-visible{transform:translateY(-6px)}.ds-book:focus-visible{outline:2px solid #0172ad;outline-offset:3px}.ds-book:active{transform:translateY(-2px)}"
+    },
+    {
+      "name": "Success Toast",
+      "kind": "card",
+      "refersTo": "modal",
+      "description": "Bottom-right confirmation with a link to act.",
+      "html": "<div class=\"ds-toast\"><p>“Aula 1” foi para a estante de Redes.</p><a href=\"#\">Abrir resumo</a></div>",
+      "css": ".ds-toast{max-width:24rem;padding:16px 24px;border:1px solid #cfd5e2;border-radius:6px;background:#fff;box-shadow:0 12px 24px -16px color-mix(in oklab,#2d3138 50%,transparent);font:400 1rem 'IBM Plex Sans',sans-serif}.ds-toast p{margin:0 0 12px;color:#1d6a54;font-weight:600}.ds-toast a{color:#0172ad;font-weight:600}.ds-toast a:hover{color:#015887}.ds-toast a:focus-visible{outline:2px solid #0172ad;outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "A Biblioteca Pessoal",
+    "overview": "study-ai is the student's own library. Every class is a book with a spine on a shelf. Every category is a bookcase, and every subject is a board in it. Opening a class lifts the book off the shelf, turns its cover and lands on its title page. Moving from the summary to a topic turns a page, and going back closes the book into its slot. The interface is the room around these objects: white paper, thin rules and quiet type, so the books and the text carry the identity.\n\nThe system is calm and bookish without being antique. EB Garamond gives headings the voice of a printed book. IBM Plex Sans keeps forms, labels and long reading plain and legible. One blue is the only colour that asks for action. The slates belong to the furniture: shelves, boards and rules.\n\nIt rejects three looks outright:\n- the generic SaaS dashboard (shadowed cards, gradients, icons in circles, big vanity metrics);\n- the gamified children's app (saturated colour, mascots, confetti, points and badges);\n- the corporate learning platform (grey tables, dense menus, an academic-system feel).",
+    "keyCharacteristics": [
+      "Books, not cards: content that represents a class is drawn as a physical book (spine, cover, page).",
+      "Flat paper interface; depth only for library objects.",
+      "One action colour (library blue); slate for furniture; red and green only for verdicts.",
+      "Serif headings, sans body, Portuguese UI copy in sentence case.",
+      "Every appearance and disappearance is animated, and every animation has a reduced-motion fallback."
+    ],
+    "rules": [
+      {
+        "name": "The One Blue Rule",
+        "body": "Library blue means \"you can act here\". Never use it as decoration. Tints of it (6% to 32% mixed into paper) only mark selection or progress.",
+        "section": "colors"
+      },
+      {
+        "name": "The Furniture Rule",
+        "body": "Slates are for structure: boards, heavy rules, markers. They never colour text that asks for action.",
+        "section": "colors"
+      },
+      {
+        "name": "The Printed Matter Rule",
+        "body": "The serif is for what would be printed in a book: titles, spines, covers, chapter and question numerals, quoted source passages. Controls and labels are never set in it.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sentence Case Rule",
+        "body": "Labels, buttons and tags are sentence case and never tracked. There are no eyebrows and no small caps.",
+        "section": "typography"
+      },
+      {
+        "name": "The Weight Rule",
+        "body": "If it isn't a book, a shelf or something floating over the page, it has no shadow. Panels, desks, questions and dialogs are hairline-bordered paper.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Round Spine Rule",
+        "body": "A book's roundness is shaded across its whole width with a gradient, never drawn as a hard stripe down one side.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** draw anything that stands for a class as a book: spine, cover or page.",
+      "**Do** keep every colour behind a token in `static/tokens.css`, and keep library blue (#0172ad) for actions, links, selection and focus.",
+      "**Do** open major sections with the 3px board-slate rule, and separate everything else with 1px hairlines.",
+      "**Do** animate every appearance and disappearance, using only transform and opacity with the existing easings (ease-out in, ease-in out, 220ms to 420ms), and give each animation a reduced-motion fallback.",
+      "**Do** keep long LLM waits visible as a dashed outline that fills (book or exercise) plus a progress bar and a time estimate.",
+      "**Do** give every interactive element an instant 2px blue focus-visible outline, except the inline rename field, whose underline turns blue."
+    ],
+    "donts": [
+      "**Don't** make it look like a generic SaaS dashboard: no shadowed cards, gradients, icons in circles or big vanity metrics.",
+      "**Don't** make it look like a gamified children's app: no saturated palettes, mascots, confetti, points or badges.",
+      "**Don't** make it look like a corporate learning platform: no grey data tables, dense menus or a system-admin feel.",
+      "**Don't** put a shadow on anything that isn't a book, a shelf or a floating toast.",
+      "**Don't** set labels or buttons in the serif, in capitals or tracked.",
+      "**Don't** let an element pop in or vanish without motion."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "ded3d30b0a43d38ea4e7d43e09b09fca60bcfb501a3fc8dc9fd6c0ff96079b7e"
+  }
+}
