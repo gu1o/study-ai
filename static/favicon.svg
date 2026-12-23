@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+<style>.slate{fill:#556079}.blue{fill:#0172ad}.ink{fill:#373c44}.shelf{fill:#2d3138}.band{fill:#fff;opacity:.6}@media (prefers-color-scheme:dark){.slate{fill:#8a97b3}.blue{fill:#4ba3d6}.ink{fill:#c9ced8}.shelf{fill:#e2e8f0}.band{fill:#0d1117}}</style>
+<!-- three spines on a shelf, banded like the books on the home page; the last one leans -->
+<defs><linearGradient id="shade"><stop offset="0" stop-opacity=".2"/><stop offset=".3" stop-opacity="0"/><stop offset=".62" stop-opacity="0"/><stop offset="1" stop-opacity=".24"/></linearGradient></defs>
+<path class="slate" d="M4 27V7a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v20Z"/><path d="M4 27V7a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v20Z" fill="url(#shade)"/><rect class="band" x="5" y="7.4" width="4" height=".7"/><rect class="band" x="5" y="8.8" width="4" height=".7"/><rect class="band" x="5" y="23.5" width="4" height=".7"/><rect class="band" x="5" y="24.9" width="4" height=".7"/>
+<path class="blue" d="M11.5 27V9a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1v18Z"/><path d="M11.5 27V9a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1v18Z" fill="url(#shade)"/><rect class="band" x="12.5" y="9.4" width="3.5" height=".7"/><rect class="band" x="12.5" y="10.8" width="3.5" height=".7"/><rect class="band" x="12.5" y="23.5" width="3.5" height=".7"/><rect class="band" x="12.5" y="24.9" width="3.5" height=".7"/>
+<g transform="rotate(14 19 27)"><path class="ink" d="M19 27V9a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v18Z"/><path d="M19 27V9a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v18Z" fill="url(#shade)"/><rect class="band" x="20" y="9.4" width="4" height=".7"/><rect class="band" x="20" y="10.8" width="4" height=".7"/><rect class="band" x="20" y="23.5" width="4" height=".7"/><rect class="band" x="20" y="24.9" width="4" height=".7"/>
+</g>
+<rect class="shelf" x="2.5" y="27" width="27" height="2.5" rx="1"/>
+</svg>

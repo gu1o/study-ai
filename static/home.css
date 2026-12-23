@@ -17,6 +17,7 @@ main.container { padding-block: var(--space-lg) var(--space-3xl); }
 .topbar ul { display: flex; margin: 0; padding: 0; list-style: none; }
 .wordmark { display: inline-flex; align-items: center; min-height: 44px; font: var(--display-weight) var(--text-xl)/1 var(--font-display); color: var(--color-ink); text-decoration: none; letter-spacing: -0.01em; }
 .wordmark strong { font-weight: inherit; }
+.wordmark img { margin-right: var(--space-xs); }
 .wordmark:hover { color: var(--color-accent); }
 
 .page-head { margin-block: var(--space-xl) var(--space-xl); padding-bottom: var(--space-lg); border-bottom: var(--rule-hair) solid var(--color-rule); }
