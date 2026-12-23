@@ -53,6 +53,7 @@ typography:
 rounded:
   input: "4px"
   card: "6px"
+  tag: "8px"
   pill: "999px"
   spine: "3px"
   hinge: "2px"
@@ -85,7 +86,7 @@ components:
   pick:
     backgroundColor: "{colors.paper}"
     textColor: "{colors.ink-soft}"
-    rounded: "{rounded.pill}"
+    rounded: "{rounded.tag}"
     padding: "0 12px"
     height: "32px"
   pick-selected:
@@ -206,7 +207,7 @@ The interface is flat paper separated by hairlines and heavy slate rules. Depth 
 
 ## Shapes
 
-- Inputs and buttons have 4px corners, and desks, options and dialogs 6px. Picks and progress bars are pills (999px).
+- Inputs and buttons have 4px corners, and desks, options and dialogs 6px. Picks have 8px corners, and progress bars are pills (999px).
 - Book spines have a 3px top (spine), and covers are 2px at the spine (hinge) and 6px at the fore-edge (card), like a bound book.
 - Rules come in two weights: 1px hairline for separation, and 3px board slate to open a major section (bookcase, contents, exercises, key points).
 - Pending work is drawn as a 1px dashed muted outline that fills with blue as time passes.
@@ -220,7 +221,7 @@ Solid and quiet, nothing else.
 - **Focus:** both use a 2px library blue outline at a 2px offset.
 
 ### Picks
-Rounded pills, 32px tall, with a hairline border and soft ink text. They are quick choices under a field and the difficulty radios. Hover turns the border and text blue. Selected (aria-pressed or a checked radio) is solid blue with white text.
+Soft tags with 8px corners, 32px tall, with a hairline border and soft ink text. They are quick choices under a field and the difficulty radios. Hover turns the border and text blue. Selected (aria-pressed or a checked radio) is solid blue with white text; the blue blooms from the centre (scale 0.7 to 1 with a fade, 320ms) and fades back out when it is let go.
 
 ### Inputs
 Paper fields, 44px tall, with a 1px muted-slate border. Hover darkens the border to soft ink, focus adds a blue outline and border, and an invalid field after use turns the border wrong red. The file drop is a dashed panel that tints blue on hover.
@@ -228,7 +229,7 @@ Paper fields, 44px tall, with a 1px muted-slate border. Hover darkens the border
 **Inline rename** is the exception. The heading it replaces gives way to a field set in the heading's own serif and size. The field sits on paper tint with a 2px underline that is muted at rest and blue on focus, and it has no box outline. "Salvar" and "Cancelar" sit beside it.
 
 ### Book spine (signature)
-A 3rem to 5.75rem wide, 11.25rem to 13rem tall spine, with the title set vertically in the serif and two thin bands near the top and bottom. Its colour and height follow the class id (blue, shelf slate deepened with 20% ink, paper shade, deep blue, soft ink; every spine keeps its title at 4.5:1 or better), so a book keeps its look everywhere. On hover and focus it lifts 6px. The same object appears as the cover on the title page and as the 3D book that opens.
+A 3rem to 5.75rem wide, 11.25rem to 13rem tall spine, with the title set vertically in the serif and two thin bands near the top and bottom. Its colour and height follow the class id (blue, shelf slate deepened with 20% ink, paper shade, deep blue, soft ink; every spine keeps its title at 4.5:1 or better), so a book keeps its look everywhere. Each book is a 3D object: the front cover (the title-page cover in small, 0.72 of the height deep, title in the serif) hangs edge-on from the right of the spine. On hover and focus the book is drawn partway off the shelf toward the reader and turns 38° about its own centre, so the cover and its title face the reader; the spine shades as it turns from the light. A click flies on from that pose. The same object appears as the cover on the title page and as the 3D book that opens.
 
 ### Shelf and bookcase
 A bookcase is a category name over a 3px board-slate rule. A shelf is the subject name over a row of spines standing on a 12px board-slate board, with a soft drop shadow.

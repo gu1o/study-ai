@@ -33,8 +33,12 @@ llm.summarize = lambda pdf: llm.DocumentSummary(
 )
 
 
+seen_counts = []
+
+
 def fake_generate(pdf, topic, n_mc, n_open, difficulty, avoid):
     seen_avoid.append(list(avoid))
+    seen_counts.append((n_mc, n_open))
     return llm.QuestionSet(
         multiple_choice=[
             llm.MultipleChoice(statement="Qual a capital?", options=["a", "b", "c", "d"], correct_index=2,
@@ -67,7 +71,8 @@ assert home.index("Faculdade") < home.index("Sem categoria")  # uncategorized sh
 r = c.post("/topics/1/questions", data={"difficulty": "hard", "n_multiple_choice": 1, "n_open_ended": 1})
 assert "Qual a capital?" in r.text and "Explique X." in r.text
 assert c.post("/topics/1/questions", data={"difficulty": "bogus"}).status_code == 422
-c.post("/topics/1/questions", data={})
+c.post("/topics/1/questions", data={"n_multiple_choice": "", "n_open_ended": "2"})
+assert seen_counts[-1] == (0, 2), seen_counts  # the empty field asks for none of that kind
 assert seen_avoid == [[], ["Qual a capital?", "Explique X."]], seen_avoid
 
 assert "Errado" in c.post("/questions/1/answer", data={"answer": "0"}).text
@@ -88,6 +93,8 @@ qs = _gen_real("pdf", llm.Topic(title="T", summary="s", key_points=[], pages=[1]
 assert qs.multiple_choice == [] and len(qs.open_ended) == 1
 llm._ask = _ask_real
 assert c.post("/topics/1/questions", data={"n_multiple_choice": 0, "n_open_ended": 0}).status_code == 400
+assert c.post("/topics/1/questions", data={"n_multiple_choice": "", "n_open_ended": ""}).status_code == 400  # empty fields are 0, not the defaults
+assert c.post("/topics/1/questions", data={"n_multiple_choice": "", "n_open_ended": "0"}).status_code == 400
 
 # renaming a book and a category
 assert c.post("/documents/1/title", data={"title": "  "}).status_code == 400

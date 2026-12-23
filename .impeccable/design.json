@@ -334,7 +334,7 @@
       "refersTo": "pick",
       "description": "Quick choice under a field; selected is solid blue.",
       "html": "<div class=\"ds-picks\"><button class=\"ds-pick\" aria-pressed=\"true\">Faculdade</button><button class=\"ds-pick\" aria-pressed=\"false\">Concurso</button></div>",
-      "css": ".ds-picks{display:flex;gap:8px}.ds-pick{min-height:32px;padding:0 12px;border:1px solid #cfd5e2;border-radius:999px;background:#fff;color:#373c44;font:400 .875rem 'IBM Plex Sans',system-ui,sans-serif;cursor:pointer}.ds-pick:hover{border-color:#0172ad;color:#0172ad}.ds-pick:active{background:#e7eaf0}.ds-pick:focus-visible{outline:2px solid #0172ad;outline-offset:2px}.ds-pick[aria-pressed=true]{background:#0172ad;border-color:#0172ad;color:#fff}"
+      "css": ".ds-picks{display:flex;gap:8px}.ds-pick{min-height:32px;padding:0 12px;border:1px solid #cfd5e2;border-radius:8px;background:#fff;color:#373c44;font:400 .875rem 'IBM Plex Sans',system-ui,sans-serif;cursor:pointer}.ds-pick:hover{border-color:#0172ad;color:#0172ad}.ds-pick:active{background:#e7eaf0}.ds-pick:focus-visible{outline:2px solid #0172ad;outline-offset:2px}.ds-pick[aria-pressed=true]{background:#0172ad;border-color:#0172ad;color:#fff}"
     },
     {
       "name": "Input",
@@ -431,6 +431,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "ded3d30b0a43d38ea4e7d43e09b09fca60bcfb501a3fc8dc9fd6c0ff96079b7e"
+    "digest": "c91c34f9482fc54a4d6d8ebac8d1bedec140a1d1f56f55579c11713893e58398"
   }
 }

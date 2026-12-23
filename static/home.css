@@ -40,12 +40,17 @@ main.container { padding-block: var(--space-lg) var(--space-3xl); }
 .field input[list]::-webkit-calendar-picker-indicator { display: none !important; }
 
 .picks { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
-.pick { min-height: 32px; padding: 0 var(--space-sm); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-ink-2); font-size: var(--text-sm); cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out); }
+.pick { position: relative; isolation: isolate; min-height: 32px; padding: 0 var(--space-sm); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-tag); background: var(--color-paper); color: var(--color-ink-2); font-size: var(--text-sm); cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), color 320ms var(--ease-out), border-color 320ms var(--ease-out); }
 .pick:hover { border-color: var(--color-accent); color: var(--color-accent); }
 .pick:active { background: var(--color-paper-3); }
 .pick:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-.pick[aria-pressed="true"] { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
-.pick[aria-pressed="true"]:hover { background: var(--color-accent-2); border-color: var(--color-accent-2); }
+/* selected: the fill blooms from the pick's centre and fades back out when it is let go */
+.pick::before { content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; background: var(--color-accent); opacity: 0; transform: scale(0.7); transition: opacity 224ms var(--ease-out), transform 320ms var(--ease-out); }
+.pick[aria-pressed="true"], .pick--radio:has(input:checked) { border-color: var(--color-accent); color: var(--color-accent-ink); }
+.pick[aria-pressed="true"]::before, .pick--radio:has(input:checked)::before { opacity: 1; transform: scale(1); }
+.pick[aria-pressed="true"]:hover, .pick--radio:has(input:checked):hover { border-color: var(--color-accent-2); color: var(--color-accent-ink); }
+.pick[aria-pressed="true"]:hover::before, .pick--radio:has(input:checked):hover::before { background: var(--color-accent-2); }
+@media (prefers-reduced-motion: reduce) { .pick, .pick::before { transition: none; } }
 .picks__more { align-self: center; font-size: var(--text-sm); color: var(--color-muted); }
 .picks__more:empty { display: none; }
 
@@ -96,26 +101,41 @@ main.container { padding-block: var(--space-lg) var(--space-3xl); }
 .bookcase__head + .bookcase__shelves .shelf__head h3 { font-size: var(--text-xl); }
 
 /* the board: books stand on it; the row scrolls sideways when a subject outgrows it */
-.shelf__books { display: flex; align-items: flex-end; gap: var(--space-xs); height: 14.5rem; margin: 0; padding: var(--space-md) var(--space-md) 0; list-style: none; overflow-x: auto; overscroll-behavior-x: contain; border-bottom: 12px solid var(--color-secondary-2); box-shadow: 0 10px 14px -12px color-mix(in oklab, var(--color-ink) 45%, transparent); background: linear-gradient(to bottom, transparent, color-mix(in oklab, var(--color-paper-3) 60%, transparent)); }
-.shelf__books li { flex: none; padding-top: var(--space-xs); }
+.shelf__books { display: flex; align-items: flex-end; gap: var(--space-xs); height: 14.5rem; margin: 0; padding: var(--space-md) 4rem 0 var(--space-md); /* the end keeps room for a held book's cover (60px at most) */ list-style: none; overflow-x: auto; overflow-y: clip; /* computes to hidden: a held book never scrolls the shelf */ overscroll-behavior-x: contain; border-bottom: 12px solid var(--color-secondary-2); box-shadow: 0 10px 14px -12px color-mix(in oklab, var(--color-ink) 45%, transparent); background: linear-gradient(to bottom, transparent, color-mix(in oklab, var(--color-paper-3) 60%, transparent)); }
+.shelf__books li { position: relative; flex: none; padding-top: var(--space-xs); }
 
-.book { position: relative; display: flex; justify-content: center; height: 12rem; width: 3rem; padding: var(--space-lg) var(--space-2xs); border-radius: var(--radius-spine) var(--radius-spine) 0 0; background-color: var(--color-accent); background-image: linear-gradient(to right, color-mix(in oklab, var(--color-ink) 20%, transparent), transparent 30% 62%, color-mix(in oklab, var(--color-ink) 24%, transparent)); /* only darkens: the title's ground never gets lighter than the book */ color: var(--color-accent-ink); text-decoration: none; transition: transform var(--dur-short) var(--ease-out); }
+.book { --h: 12rem; position: relative; display: flex; justify-content: center; height: var(--h); width: 3rem; padding: var(--space-lg) var(--space-2xs); border-radius: var(--radius-spine) var(--radius-spine) 0 0; background-color: var(--color-accent); background-image: linear-gradient(to right, color-mix(in oklab, var(--color-ink) 20%, transparent), transparent 30% 62%, color-mix(in oklab, var(--color-ink) 24%, transparent)); /* only darkens: the title's ground never gets lighter than the book */ color: var(--color-accent-ink); text-decoration: none; transform-style: preserve-3d; transition: transform 420ms var(--ease-out), box-shadow 420ms var(--ease-out); }
 .book--w2 { width: 4.25rem; }
 .book--w3 { width: 5.75rem; }
 .book::before, .book::after { content: ""; position: absolute; inset-inline: 6px; height: 4px; border-block: 1px solid currentColor; opacity: 0.45; }
 .book::before { top: 8px; }
 .book::after { bottom: 8px; }
-.book span { writing-mode: vertical-rl; overflow: hidden; font: var(--display-weight) var(--text-md)/1.3 var(--font-display); letter-spacing: 0.01em; text-wrap: balance; }
+.book > span:not(.book__cover) { writing-mode: vertical-rl; overflow: hidden; font: var(--display-weight) var(--text-md)/1.3 var(--font-display); letter-spacing: 0.01em; text-wrap: balance; }
 
 /* colour and height follow the lesson id, so a book keeps its look wherever it stands */
-.book--c1 { background-color: color-mix(in oklab, var(--color-secondary) 80%, var(--color-ink)); /* shelf slate deepened: white titles at 6.4:1 */ height: 13rem; }
-.book--c2 { background-color: var(--color-paper-3); color: var(--color-ink); height: 11.25rem; }
-.book--c3 { background-color: var(--color-accent-2); height: 12.5rem; }
-.book--c4 { background-color: var(--color-ink-2); height: 11.75rem; }
+.book--c1 { background-color: color-mix(in oklab, var(--color-secondary) 80%, var(--color-ink)); /* shelf slate deepened: white titles at 6.4:1 */ --h: 13rem; }
+.book--c2 { background-color: var(--color-paper-3); color: var(--color-ink); --h: 11.25rem; }
+.book--c3 { background-color: var(--color-accent-2); --h: 12.5rem; }
+.book--c4 { background-color: var(--color-ink-2); --h: 11.75rem; }
 
-.book:hover { transform: translateY(-6px); }
-.book:active { transform: translateY(-2px); }
-.book:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; transform: translateY(-6px); }
+/* Each book is a 3D object: the spine faces the room and the front cover, as deep as the title-page cover is wide
+   (0.72 of the height), hangs edge-on from its right side. On hover the book is drawn partway off the shelf, toward
+   the reader and to the left (the turn swings the spine left; the 30px offset keeps it inside the shelf), turning about its own centre until the cover and its title face the reader.
+   home.js starts the opening flight from this exact pose (HELD there): change both together. */
+.book__cover { position: absolute; top: 0; left: 100%; display: grid; align-content: center; width: calc(var(--h) * 0.72); height: 100%; padding: var(--space-lg) var(--space-sm); border-radius: 0 var(--radius-spine) 0 0; background-color: inherit; background-image: linear-gradient(to right, color-mix(in oklab, var(--color-ink) 24%, transparent), color-mix(in oklab, var(--color-ink) 8%, transparent) 4%, transparent 12%); color: inherit; text-align: center; transform-origin: 0 50%; transform: rotateY(90deg); backface-visibility: hidden; pointer-events: none; }
+.book__cover::before, .book__cover::after { content: ""; position: absolute; inset-inline: 12%; height: 4px; border-block: 1px solid currentColor; opacity: 0.45; }
+.book__cover::before { top: 4%; }
+.book__cover::after { bottom: 4%; }
+.book__cover-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; font: var(--display-weight) var(--text-md)/1.25 var(--font-display); text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
+/* the hover belongs to the book's slot, which never moves: on the book itself, the turn would carry it out from
+   under the pointer, drop the hover, bring it back and loop */
+.shelf__books li:is(:hover, :has(> .book:focus-visible)) { z-index: 1; }
+.shelf__books li:hover > .book, .book:focus-visible { transform: perspective(700px) translate3d(30px, -4px, 24px) translateZ(calc(var(--h) * -0.36)) rotateY(-38deg) translateZ(calc(var(--h) * 0.36)); box-shadow: inset 0 0 0 100vmax color-mix(in oklab, var(--color-ink) 14%, transparent); /* the spine turns from the light */ }
+.shelf__books li:active > .book { transform: perspective(700px) translate3d(20px, -2px, 16px) translateZ(calc(var(--h) * -0.36)) rotateY(-28deg) translateZ(calc(var(--h) * 0.36)); transition-duration: var(--dur-short); }
+/* once held, the whole book is the link: the cover is a child of the slot, so pointing at it keeps the hover */
+.shelf__books li:hover > .book .book__cover { pointer-events: auto; }
+.shelf__books li:hover > .book .book__cover, .book:focus-visible .book__cover { box-shadow: 14px 12px 22px -12px color-mix(in oklab, var(--color-ink) 55%, transparent); }
+.book:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
 
 .shelf--empty p { margin-bottom: var(--space-md); color: var(--color-muted); }
 
@@ -135,7 +155,7 @@ main.container { padding-block: var(--space-lg) var(--space-3xl); }
 .book__fill { position: absolute; inset: 0; background: color-mix(in oklab, var(--color-accent) 32%, var(--color-paper)); transform: scaleY(var(--p, 0)); transform-origin: bottom; transition: transform 250ms linear; }
 .book--pending.is-working .book__fill::after { content: ""; position: absolute; inset-inline: 0; top: 0; height: 45%; background: linear-gradient(to bottom, transparent, color-mix(in oklab, var(--color-paper) 55%, transparent), transparent); animation: spine-light 1.8s var(--ease-in-out) infinite; }
 @keyframes spine-light { from { transform: translateY(230%); } to { transform: translateY(-100%); } }
-.book--pending:hover { transform: none; }
+.shelf__books li:hover > .book--pending { transform: none; box-shadow: none; }
 /* finished: the real book takes its place with a small settle */
 .book.is-done { animation: book-settle var(--dur-long) var(--ease-out); }
 @keyframes book-settle { 40% { transform: translateY(-8px); } }
@@ -238,9 +258,9 @@ main.container { padding-block: var(--space-lg) var(--space-3xl); }
   :is(.bookcase__head, .shelf__head, .title-page) :is(.is-entering, .is-leaving) { animation: none; }
   .is-pending, .book.is-arriving, .shelf.is-new, .bookcase.is-new { animation: none; }
   .book--pending.is-working .book__fill::after { animation: none; opacity: 0; }
-  .book__fill { transition: none; }
+  .book__fill, .book { transition: none; }
   .book.is-done, .toast, .toast.is-leaving, .upload__progress:not([hidden]), .upload__progress.is-leaving, .is-pending.is-leaving, .shelf.is-leaving, .bookcase.is-leaving { animation: none; }
   .modal, .modal::backdrop { transform: none; transition: none; }
   .flight { display: none; } /* home.js skips the opening animation; this is the backstop */
-  .book:hover, .book:focus-visible, .book:active { transform: none; }
+  .shelf__books li:is(:hover, :active) > .book, .book:focus-visible { transform: none; }
 }

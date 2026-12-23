@@ -145,8 +145,9 @@ def show_topic(request: Request, topic_id: int):
 def generate_questions(
     topic_id: int,
     difficulty: llm.Difficulty = Form("medium"),
-    n_multiple_choice: int = Form(5, ge=0, le=10),
-    n_open_ended: int = Form(2, ge=0, le=5),
+    # an empty field arrives as "" and FastAPI reads it as missing: missing means none of that kind
+    n_multiple_choice: int = Form(0, ge=0, le=10),
+    n_open_ended: int = Form(0, ge=0, le=5),
 ):
     if n_multiple_choice + n_open_ended == 0:
         raise HTTPException(400, "Peça pelo menos uma questão.")

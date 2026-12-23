@@ -26,8 +26,6 @@ fieldset.field { margin: 0; padding: 0; border: 0; min-width: 0; }
 /* difficulty: the quick-pick pills, as radios */
 .pick--radio { display: inline-flex; align-items: center; }
 .pick--radio input { position: absolute; opacity: 0; pointer-events: none; }
-.pick--radio:has(input:checked) { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
-.pick--radio:has(input:checked):hover { background: var(--color-accent-2); border-color: var(--color-accent-2); }
 .pick--radio:has(input:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
 /* ── Exercises ─────────────────────────────────────── */

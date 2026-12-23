@@ -12,7 +12,11 @@
   const toasts = document.querySelector(".toasts");
   const section = document.querySelector(".exercises");
   const noteText = note.textContent;
-  const EXPECTED = 45; // seconds a question set usually takes
+  // expected seconds: a fixed cost plus a cost per question (open-ended ones are longer to write),
+  // scaled by how the last generations compared with the estimate
+  const SPEED_KEY = "study-ai:question-speed";
+  const speed = () => Math.min(3, Math.max(0.5, Number(localStorage.getItem(SPEED_KEY)) || 1));
+  const expected = (mc, open) => (10 + 6 * mc + 9 * open) * speed();
   const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const setProgress = (fill, p) => {
@@ -56,13 +60,15 @@
     if (matchMedia("(min-width: 60rem)").matches) pending.scrollIntoView({ block: "center", behavior: calm() ? "auto" : "smooth" });
 
     bar.hidden = false;
+    const EXPECTED = expected(mc, open);
+    const subject = mc + open === 1 ? "a questão" : "as questões";
     const start = Date.now();
     let last = "";
     const tick = () => {
       const t = (Date.now() - start) / 1000;
       setProgress(fill, progress(t, EXPECTED));
       const left = Math.ceil(EXPECTED - t);
-      const text = left > 0 ? `Escrevendo as questões, faltam cerca de ${clock(left)}` : "Escrevendo as questões, está levando mais que o normal";
+      const text = left > 0 ? `Escrevendo ${subject}, faltam cerca de ${clock(left)}` : `Escrevendo ${subject}, está levando mais que o normal`;
       if (text !== last) note.textContent = last = text;
     };
     tick();
@@ -86,7 +92,10 @@
 
     let res, body;
     try {
-      res = await fetch(form.action, { method: "POST", body: new FormData(form) });
+      const data = new FormData(form);
+      data.set("n_multiple_choice", mc); // an empty field is sent as 0, never left to a default
+      data.set("n_open_ended", open);
+      res = await fetch(form.action, { method: "POST", body: data });
       body = await res.text();
     } catch {
       return fail("Sem conexão com o servidor", "O servidor não respondeu. Ele está rodando?");
@@ -102,6 +111,9 @@
     const page = new DOMParser().parseFromString(body, "text/html");
     const added = [...page.querySelectorAll(".questions > .question")].filter((q) => !document.getElementById(q.id));
     end();
+    // learn from this run: half the old factor, half what this run measured against the plain estimate
+    const took = (Date.now() - start) / 1000;
+    localStorage.setItem(SPEED_KEY, ((speed() + took / (EXPECTED / speed())) / 2).toFixed(3));
     setProgress(fill, 1);
     const count = page.querySelector(".exercises__head .count");
     if (count) section.querySelector(".exercises__head .count").textContent = count.textContent;

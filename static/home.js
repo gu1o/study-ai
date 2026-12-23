@@ -188,7 +188,10 @@
         const done = el("a", `book ${widthClass(title)} book--c${id % 5} is-done`);
         done.href = path;
         done.title = title;
-        done.append(el("span", null, title));
+        const cover = el("span", "book__cover");
+        cover.setAttribute("aria-hidden", "true");
+        cover.append(el("span", "book__cover-title", title));
+        done.append(el("span", null, title), cover);
         setTimeout(() => {
           book.replaceWith(done);
           leave(bar, () => (bar.hidden = true));
@@ -401,7 +404,12 @@
       document.head.append(prefetch);
     }
 
-    const r = book.getBoundingClientRect();
+    // where the book stands at rest: its own rect is skewed while it is held off the shelf (hover)
+    const slot = book.parentElement.getBoundingClientRect();
+    const r = new DOMRect(slot.left, slot.bottom - book.offsetHeight, book.offsetWidth, book.offsetHeight);
+    // the mirror of .book:hover in home.css (perspective 700, out 24px, 30px right, 4px up, turned 38 degrees about its centre),
+    // so a held book flies on from the very pose it is held in
+    const held = !closing && (book.parentElement.matches(":hover") || book.matches(":focus-visible"));
     const look = getComputedStyle(book);
     const spineText = book.querySelector("span");
     const title = book.title || spineText.textContent;
@@ -449,8 +457,8 @@
     // The perspective travels with the book (perspective() inside its own transform), so every book is seen
     // straight on, wherever it stood on the shelf. The translateZ keeps the face toward the reader at z = 0,
     // so the spine starts exactly the size it had on the shelf.
-    const at = (x, y, s, turn, z = 0) =>
-      `translate3d(${x}px, ${y}px, 0) perspective(${P}px) translateZ(${z}px) scale(${s}) rotateY(${turn}deg)`;
+    const at = (x, y, s, turn, z = 0, p = P, dx = 0, dy = 0) =>
+      `translate3d(${x}px, ${y}px, 0) perspective(${p}px) translate3d(${dx}px, ${dy}px, ${z}px) scale3d(${s}, ${s}, ${s}) rotateY(${turn}deg)`;
     const x0 = r.left + r.width / 2 - W / 2, y0 = r.top + r.height / 2 - H / 2;
     const yc = innerHeight / 2 - H / 2;
     const ease = "cubic-bezier(0.65, 0, 0.35, 1)";
@@ -459,8 +467,12 @@
     const grow = Math.max(innerWidth / W, innerHeight / H) * (closing ? 1 : 1.1); // closing: edges show from the first frame
     // one keyframe list for the whole journey, so the two moves never fight over fb's transform
     play(fb, [
-      { transform: at(x0, y0, s0, 90, back(s0)), easing: "ease-out" },
-      { transform: at(x0, y0 - r.height * 0.1, s0, 90, back(s0)), offset: 0.15 * FLY / TOTAL, easing: ease }, // lifted off the board
+      held
+        ? { transform: at(x0, y0, s0, 52, back(s0) + 24, 700, 30, -4), easing: "ease-out" }
+        : { transform: at(x0, y0, s0, 90, back(s0)), easing: "ease-out" },
+      held
+        ? { transform: at(x0, y0 - r.height * 0.1, s0, 52, back(s0) + 24, 700, 30, -4), offset: 0.15 * FLY / TOTAL, easing: ease }
+        : { transform: at(x0, y0 - r.height * 0.1, s0, 90, back(s0)), offset: 0.15 * FLY / TOTAL, easing: ease }, // lifted off the board
       { transform: at(innerWidth / 2 - W / 2, yc, 1, 0, -D / 2), offset: 0.7 * FLY / TOTAL, easing: ease }, // cover to the reader
       { transform: open, offset: FLY / TOTAL }, // spine to the centre, so the open spread is centred
       { transform: open, offset: start / TOTAL, easing: closing ? "cubic-bezier(0.5, 0, 0.75, 0.5)" /* played backwards: pulls away at once, settles gently */ : "cubic-bezier(0.7, 0, 0.84, 0)" },
