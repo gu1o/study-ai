@@ -212,6 +212,24 @@ The interface is flat paper separated by hairlines and heavy slate rules. Depth 
 - Rules come in two weights: 1px hairline for separation, and 3px board slate to open a major section (bookcase, contents, exercises, key points).
 - Pending work is drawn as a 1px dashed muted outline that fills with blue as time passes.
 
+## Logo
+
+Two spines from the shelf on a board: one standing in ink 2 (`#373c44`), one leaning on it in library blue (`#0172ad`), on an ink (`#2d3138`) shelf. They carry the same double bands as the books on the home page. Blue is the only accent, as in the rest of the app.
+
+| File | Use |
+|---|---|
+| `static/logo-lockup.svg` | The mark with the name "study-ai" in EB Garamond 500 (outlined, its baseline on the shelf). The top bar shows it 34px tall. |
+| `static/logo-lockup-dark.svg` | The lockup on dark grounds. |
+| `static/logo.svg` | The mark alone, on paper. |
+| `static/logo-dark.svg` | On dark grounds: light spines, paper shelf, ink bands. |
+| `static/logo-mono.svg` | One colour (`currentColor`), with the bands cut out as holes. |
+| `static/favicon.svg` | The small-size cut for 16–32px: no bands, wider spines, a steeper lean. Switches to light colours in a dark browser theme. |
+| `static/apple-touch-icon.png` | 180px home-screen icon on white. |
+
+- Below 32px use the favicon cut, since the bands and the gap between the books close up.
+- Keep clear space of at least the standing spine's width on every side.
+- Never recolour the books outside the palette, add shadows or outlines, or stretch the mark.
+
 ## Components
 
 ### Buttons

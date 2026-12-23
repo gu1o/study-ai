@@ -7,6 +7,7 @@
   <!-- Swap error responses too, so messages show up next to the form that failed -->
   <meta name="htmx-config" content='{"responseHandling":[{"code":".*","swap":true}]}'>
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
   <title>{% block title %}study-ai{% endblock %}</title>
   <style>
     /* same-origin navigations cross-fade instead of flashing a blank page (the book opening ends on one) */
@@ -62,7 +63,7 @@
 </head>
 <body>
   <main class="container">
-    <nav class="topbar"><ul><li><a class="wordmark" href="/" aria-label="study-ai, início"><img src="/static/logo.svg" alt="" width="32" height="32"><strong>study-ai</strong></a></li></ul></nav>
+    <nav class="topbar"><ul><li><a class="wordmark" href="/" aria-label="study-ai, início"><img src="/static/logo-lockup.svg" alt="" width="107" height="34"></a></li></ul></nav>
     {% block content %}{% endblock %}
   </main>
 </body>

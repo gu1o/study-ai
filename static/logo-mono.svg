@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="study-ai" fill="currentColor">
+<path fill-rule="evenodd" d="M52 212V44a12 12 0 0 1 12-12h48a12 12 0 0 1 12 12v168Z M62 50h52v5h-52Z M62 60h52v5h-52Z M62 186h52v5h-52Z M62 196h52v5h-52Z"/>
+<g transform="rotate(-16 220 212)"><path fill-rule="evenodd" d="M164 212V60a12 12 0 0 1 12-12h32a12 12 0 0 1 12 12v152Z M172 66h40v5h-40Z M172 76h40v5h-40Z M172 186h40v5h-40Z M172 196h40v5h-40Z"/></g>
+<rect x="32" y="212" width="192" height="20" rx="4"/>
+</svg>
