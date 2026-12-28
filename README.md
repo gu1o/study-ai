@@ -8,14 +8,18 @@ Tudo fica preso ao material da aula: cada tópico do resumo indica as páginas d
 
 ### Biblioteca (página inicial)
 
-- **Envio de PDF** (até 20 MB) com disciplina, categoria opcional e título opcional (sem título, usa o nome do arquivo). Enquanto o resumo é escrito, cerca de um minuto, um livro vazio aparece na prateleira e vai se enchendo com o tempo estimado.
+- **Envio de PDF** (até 20 MB) com disciplina, categoria opcional e título opcional (sem título, usa o nome do arquivo). Enquanto o resumo é escrito, cerca de um minuto e meio, um livro vazio aparece na prateleira e vai se enchendo com o tempo estimado.
 - **Estante por categoria, prateleira por disciplina:** cada aula é um livro na prateleira da sua disciplina, e as disciplinas ficam agrupadas na estante da sua categoria.
 - **Livros em 3D:** ao passar o mouse, o livro sai um pouco da prateleira e gira para mostrar a capa com o título. Ao clicar, ele abre em uma animação até a página do resumo.
 - **Organização no lugar:** renomear uma categoria e dar uma categoria a disciplinas que ainda não têm, sem sair da página.
 
 ### Resumo da aula
 
-- Visão geral da aula e lista numerada de tópicos, como o sumário de um livro. Cada tópico tem um resumo, os pontos-chave e as páginas do PDF de origem.
+- Visão geral da aula e lista numerada de tópicos, como o sumário de um livro. Cada tópico tem um resumo curto e objetivo, os pontos-chave e as páginas do PDF de origem.
+- **Apontamentos do modelo** em cada tópico: dicas de estudo, confusões comuns e conexões com outros tópicos.
+- **Figuras:** antes do resumo, o sistema separa as figuras do PDF: as imagens coladas nele (sem ícones e logos repetidos) e as páginas com muito desenho vetorial, renderizadas como imagem, onde ficam gráficos e diagramas desenhados pelo próprio PDF. O modelo põe até 3 por tópico, só onde ajudam. Nas páginas renderizadas, ele marca a área do gráfico e o sistema recorta só ela. Cada figura tem uma legenda do que observar e o link para a página.
+- **Fórmulas:** o modelo diz primeiro se o material tem fórmulas (matemática, física, estatística...). Se tiver, cada tópico ganha suas fórmulas com o significado de cada símbolo, e a matemática no texto e nos pontos-chave aparece formatada (KaTeX).
+- Esses recursos valem para PDFs enviados a partir desta versão; resumos antigos continuam como foram feitos.
 - Link para abrir o PDF original.
 - Renomear o título da aula.
 - Por tópico: número de tentativas e nota média das respostas.
@@ -42,7 +46,7 @@ As chamadas à IA levam dezenas de segundos. A interface mostra o progresso e, q
 | `templates/`, `static/` | Páginas, CSS e JavaScript puro (sem build). O sistema visual está descrito em `DESIGN.md`. |
 | `test_app.py` | Teste de ponta a ponta sem rede, com a IA simulada. |
 
-Stack: Python 3.12, FastAPI, SQLite (biblioteca padrão, sem ORM), Jinja + HTMX, `google-genai` e `openai`.
+Stack: Python 3.12, FastAPI, SQLite (biblioteca padrão, sem ORM), Jinja + HTMX, `google-genai` e `openai`, `pypdf`, `pypdfium2` e Pillow para as figuras do PDF, KaTeX (CDN) para as fórmulas.
 
 ### Rotas
 
@@ -52,6 +56,7 @@ Stack: Python 3.12, FastAPI, SQLite (biblioteca padrão, sem ORM), Jinja + HTMX,
 | POST | `/documents` | Enviar PDF e gerar o resumo |
 | GET | `/documents/{id}` | Resumo da aula |
 | GET | `/documents/{id}/pdf` | PDF original |
+| GET | `/documents/{id}/figures/{figura}` | Figura extraída do PDF |
 | POST | `/documents/{id}/title` | Renomear a aula |
 | POST | `/categories/rename` | Renomear uma categoria |
 | POST | `/subjects/category` | Dar uma categoria a uma disciplina |

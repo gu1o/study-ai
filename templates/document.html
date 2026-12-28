@@ -7,11 +7,13 @@
 <link rel="stylesheet" href="/static/document.css">
 <script src="/static/feedback.js" defer></script>
 <script src="/static/document.js" defer></script>
+{% include "_math.html" %}
 {# the shelf, with this book open and waiting, is rendered in the background so going back is instant (as opening is) #}
 {# a topic is rendered on hover, so the page turns over onto a finished page #}
 <script type="speculationrules">{"prerender": [{"urls": ["/?closing={{ doc.id }}"], "eagerness": "immediate"}, {"where": {"href_matches": "/topics/*"}, "eagerness": "moderate"}]}</script>
 {% endblock %}
 {% block content %}
+{% import "_topic_extras.html" as extras %}
 {% set pdf = "/documents/" ~ doc.id ~ "/pdf" %}
 <header class="title-page">
   <div class="cover cover--c{{ doc.id % 5 }}" aria-hidden="true">
@@ -65,8 +67,10 @@
       {% if t.pages %}
       <p class="chapter__pages">Páginas do PDF: {% for p in t.pages %}<a href="{{ pdf }}#page={{ p }}" target="_blank" rel="noopener">{{ p }}</a>{{ ", " if not loop.last }}{% endfor %}</p>
       {% endif %}
-      <p class="chapter__summary">{{ t.summary }}</p>
+      <div class="chapter__summary">{% for para in t.summary.split("\n\n") %}<p>{{ para }}</p>{% endfor %}</div>
       <ul class="chapter__points">{% for k in t.key_points %}<li>{{ k }}</li>{% endfor %}</ul>
+      {{ extras.notes(t) }}
+      {{ extras.media(t, doc) }}
       <footer class="chapter__foot">
         <a class="btn btn--inline" href="/topics/{{ t.id }}">Estudar este tópico</a>
         <span class="chapter__stats">

@@ -1,6 +1,7 @@
 """Web app: upload class PDFs, browse topics, practice with generated questions."""
 
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -47,6 +48,21 @@ def pdf_path(doc_id: int) -> Path:
     return UPLOAD_DIR / f"{doc_id}.pdf"  # never use the uploaded filename on disk
 
 
+def figure_path(doc_id: int, figure_id: str) -> Path:
+    return UPLOAD_DIR / f"{doc_id}-{figure_id}.jpg"
+
+
+# topics saved before notes, formulas and figures existed lack them
+TOPIC_DEFAULTS = {"formulas": [], "notes": [], "figures": []}
+
+
+def uses_math(*topics: dict, text: str = "") -> bool:
+    """Whether a page needs KaTeX: a formula block, or inline \\( \\) math in the prose the model wrote."""
+    for t in topics:
+        text += " ".join([t["summary"], *t["key_points"], *(n["text"] for n in t["notes"])])
+    return any(t["formulas"] for t in topics) or "\\(" in text
+
+
 def found(item):
     if item is None:
         raise HTTPException(404, "Não encontrado.")
@@ -83,17 +99,23 @@ def upload_document(
     if not pdf.startswith(b"%PDF"):
         raise HTTPException(400, "O arquivo não é um PDF.")
 
-    summary = llm.summarize(pdf)  # ponytail: synchronous (~1 min); move to a background task if it times out behind a proxy
+    summary, figures = llm.summarize(pdf)  # ponytail: synchronous (~1 min); move to a background task if it times out behind a proxy
     title = title.strip() or Path(file.filename or "aula").stem
     doc_id = db.add_document(subject.strip(), title, summary, category.strip())
     pdf_path(doc_id).write_bytes(pdf)
+    for figure_id, jpeg in figures.items():
+        figure_path(doc_id, figure_id).write_bytes(jpeg)
     return RedirectResponse(f"/documents/{doc_id}", status_code=303)
 
 
 @app.get("/documents/{doc_id}")
 def show_document(request: Request, doc_id: int):
     doc = found(db.get_document(doc_id))
-    return render(request, "document.html", doc=doc, topics=db.list_topics(doc_id), stats=db.topic_stats(doc_id))
+    topics = [TOPIC_DEFAULTS | t for t in db.list_topics(doc_id)]
+    return render(
+        request, "document.html", doc=doc, topics=topics, stats=db.topic_stats(doc_id),
+        math=uses_math(*topics, text=doc["overview"]),
+    )
 
 
 @app.post("/documents/{doc_id}/title")
@@ -129,13 +151,24 @@ def document_pdf(doc_id: int):
     return FileResponse(path, media_type="application/pdf")
 
 
+@app.get("/documents/{doc_id}/figures/{figure_id}")
+def document_figure(doc_id: int, figure_id: str):
+    if not re.fullmatch(r"[pv]\d+-\d+", figure_id):  # ids come from llm.summarize; nothing else reaches the disk
+        raise HTTPException(404, "Imagem não encontrada.")
+    path = figure_path(doc_id, figure_id)
+    if not path.exists():
+        raise HTTPException(404, "Imagem não encontrada.")
+    return FileResponse(path, media_type="image/jpeg")
+
+
 @app.get("/topics/{topic_id}")
 def show_topic(request: Request, topic_id: int):
-    topic = found(db.get_topic(topic_id))
+    topic = TOPIC_DEFAULTS | found(db.get_topic(topic_id))
     return render(
         request,
         "topic.html",
         topic=topic,
+        math=uses_math(topic),
         doc=db.get_document(topic["document_id"]),
         questions=db.list_questions(topic_id),
     )
@@ -155,7 +188,7 @@ def generate_questions(
     existing = [q["statement"] for q in db.list_questions(topic_id)]
     question_set = llm.generate_questions(
         pdf_path(topic["document_id"]).read_bytes(),
-        llm.Topic.model_validate(topic),
+        llm.Topic.model_validate(TOPIC_DEFAULTS | topic),
         n_multiple_choice,
         n_open_ended,
         difficulty,

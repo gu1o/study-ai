@@ -1,0 +1,7 @@
+{# KaTeX for pages whose topics carry math (see uses_math in app.py) #}
+{% if math %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css" crossorigin="anonymous">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js" crossorigin="anonymous" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js" crossorigin="anonymous" defer></script>
+<script src="/static/math.js" defer></script>
+{% endif %}

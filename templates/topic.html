@@ -8,6 +8,7 @@
 <script type="speculationrules">{"prerender": [{"where": {"selector_matches": ".back, .crumbs a"}, "eagerness": "moderate"}]}</script>
 {% endblock %}
 {% block content %}
+{% import "_topic_extras.html" as extras %}
 {% set levels = {"easy": "fácil", "medium": "média", "hard": "difícil"} %}
 {% set summary_url = "/documents/" ~ doc.id %}
 <header class="topic-head">
@@ -22,14 +23,19 @@
       <span aria-hidden="true">/</span> <span aria-current="page">{{ topic.title }}</span>
     </nav>
   </div>
+  {# title and summary across the page; below, formulas and figures beside a card of what to hold on to #}
   <h1>{{ topic.title }}</h1>
-  <p class="lead">{{ topic.summary }}</p>
-  {% if topic.key_points %}
-  <section class="keypoints" aria-labelledby="kp-title">
-    <h2 id="kp-title">Pontos-chave</h2>
-    <ul>{% for k in topic.key_points %}<li>{{ k }}</li>{% endfor %}</ul>
-  </section>
-  {% endif %}
+  <div class="lead">{% for para in topic.summary.split("\n\n") %}<p>{{ para }}</p>{% endfor %}</div>
+  <div class="topic-head__body">
+    {% if topic.formulas or topic.figures %}<div class="topic-head__media">{{ extras.media(topic, doc) }}</div>{% endif %}
+    {% if topic.key_points or topic.notes %}
+    <section class="brief" aria-labelledby="kp-title">
+      <h2 id="kp-title">Pontos-chave</h2>
+      <ul class="brief__points">{% for k in topic.key_points %}<li>{{ k }}</li>{% endfor %}</ul>
+      {{ extras.notes(topic) }}
+    </section>
+    {% endif %}
+  </div>
 </header>
 
 <div class="practice">
@@ -105,4 +111,5 @@
 
 <script src="/static/feedback.js" defer></script>
 <script src="/static/topic.js" defer></script>
+{% include "_math.html" %}
 {% endblock %}

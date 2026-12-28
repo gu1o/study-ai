@@ -9,6 +9,7 @@ Python + FastAPI, SQLite (stdlib `sqlite3`, no ORM), Jinja templates + HTMX, Goo
 ## Layout
 
 - `llm.py`: the 3 Gemini calls (`summarize`, `generate_questions`, `grade_answer`) and their Pydantic schemas. `python llm.py some.pdf` is a live smoke test.
+- `figures.py`: the document check for pictures before summarizing: images pasted into the PDF, and pages with vector drawings rendered so the model can mark a chart's box to crop.
 - `db.py`: SQLite schema and queries. Topics and questions are stored as JSON (`data` column) dumped from the `llm.py` models.
 - `app.py` + `templates/`: FastAPI routes rendering Jinja pages; answers are submitted with HTMX.
 - `test_app.py`: offline end-to-end test with Gemini stubbed. Run `python test_app.py` after changes.

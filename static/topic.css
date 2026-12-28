@@ -8,13 +8,22 @@
 
 /* ── Head: the chapter, what it says, its key points ─ */
 .topic-head { display: grid; justify-items: start; gap: var(--space-lg); margin-block: var(--space-xl) var(--space-2xl); padding-bottom: var(--space-2xl); border-bottom: var(--rule-hair) solid var(--color-rule); }
-.topic-head h1 { max-width: 22ch; font-size: clamp(var(--text-3xl), 5vw, 3.4rem); color: var(--color-ink); }
-.topic-head .lead { max-width: 62ch; font-size: var(--text-lg); line-height: 1.6; }
-/* the key points run across the page under the lead, in columns, so a long list stays short instead of towering beside the title */
-.keypoints { justify-self: stretch; margin-top: var(--space-sm); padding-top: var(--space-md); border-top: 3px solid var(--color-secondary-2); }
-.keypoints h2 { margin-bottom: var(--space-md); font-size: var(--text-xl); color: var(--color-ink); }
-.keypoints ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: var(--space-md) var(--space-xl); align-items: start; margin: 0; padding: 0; list-style: none; font-size: var(--text-sm); line-height: 1.55; }
-.keypoints li { padding-left: var(--space-sm); border-left: 2px solid var(--color-secondary); }
+/* the title stands clear of the back bar, and title and summary run the full width of the page */
+.topic-head > h1 { justify-self: stretch; max-width: none; margin-top: var(--space-xl); font-size: clamp(var(--text-3xl), 5vw, 3.4rem); color: var(--color-ink); }
+.topic-head > .lead p { max-width: none; } /* the global 65ch measure would hold it to the left */
+.topic-head > .lead { display: grid; gap: var(--space-sm); justify-self: stretch; max-width: none; font-size: var(--text-lg); line-height: 1.6; }
+/* below: formulas and figures beside a card of what to hold on to (key points, then the model's notes);
+   without media the card takes the row and lays its points in columns; stacked on narrow screens */
+.topic-head__body { display: grid; justify-self: stretch; gap: var(--space-xl) var(--space-2xl); align-items: start; margin-top: var(--space-sm); }
+@media (min-width: 60rem) { .topic-head__body:has(.topic-head__media) { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } }
+.topic-head__body:not(:has(.topic-head__media)) .brief__points { display: block; columns: 2 20rem; column-gap: var(--space-2xl); }
+.topic-head__body:not(:has(.topic-head__media)) .brief__points li { break-inside: avoid; margin-bottom: var(--space-sm); }
+.brief { display: grid; gap: var(--space-md); padding: var(--space-lg); border: var(--rule-hair) solid var(--color-rule); border-top: 3px solid var(--color-secondary-2); border-radius: 0 0 var(--radius-card) var(--radius-card); background: var(--color-paper-2); }
+.brief h2 { font-size: var(--text-xl); color: var(--color-ink); }
+.brief__points { display: grid; gap: var(--space-sm); margin: 0; padding-left: var(--space-lg); line-height: 1.55; }
+.brief__points li::marker { color: var(--color-secondary); }
+.brief .notes { padding-top: var(--space-md); border-top: var(--rule-hair) solid var(--color-rule); }
+.topic-head__media { display: grid; gap: var(--space-md); }
 .crumbs [aria-current] { color: var(--color-ink-2); }
 
 /* ── Practice: the question desk beside the exercises ─ */

@@ -6,3 +6,6 @@ google-genai
 openai
 python-dotenv
 httpx
+pypdf
+pillow
+pypdfium2

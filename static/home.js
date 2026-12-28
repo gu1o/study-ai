@@ -69,7 +69,7 @@
   const toasts = document.querySelector(".toasts");
   const library = document.querySelector(".library");
   const noteText = note.textContent;
-  const EXPECTED = 60; // seconds a summary usually takes
+  const EXPECTED = 90; // seconds a summary usually takes (explanations, notes, formulas and figures included)
 
   const { el, leave, clock, serverText } = window.feedback;
   const widthClass = (title) => `book--w${title.length <= 20 ? 1 : title.length <= 44 ? 2 : 3}`;

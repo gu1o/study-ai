@@ -1,0 +1,30 @@
+{# a topic's extras, shared by the summary and the topic page: the model's notes, and its formulas and figures #}
+{% macro notes(t) %}
+{% if t.notes %}
+<ul class="notes" aria-label="Apontamentos">
+  {% for n in t.notes %}
+  <li class="note note--{{ n.kind }}"><strong class="note__kind">{{ {"tip": "Dica", "pitfall": "Atenção", "link": "Conexão"}[n.kind] }}</strong> {{ n.text }}</li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endmacro %}
+
+{% macro media(t, doc) %}
+{% if t.formulas %}
+<div class="formulas">
+  {% for f in t.formulas %}
+  <figure class="formula">
+    <div class="formula__tex" data-tex="{{ f.latex }}">{{ f.latex }}</div>
+    <figcaption>{{ f.meaning }}</figcaption>
+  </figure>
+  {% endfor %}
+</div>
+{% endif %}
+{% for fig in t.figures %}
+{% set page = fig.id.split("-")[0][1:] %}
+<figure class="figure">
+  <img src="/documents/{{ doc.id }}/figures/{{ fig.id }}" alt="{{ fig.caption | replace("\\(", "") | replace("\\)", "") }}" loading="lazy">
+  <figcaption>{{ fig.caption }} <a href="/documents/{{ doc.id }}/pdf#page={{ page }}" target="_blank" rel="noopener">Página {{ page }}</a></figcaption>
+</figure>
+{% endfor %}
+{% endmacro %}
